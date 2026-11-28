@@ -7574,12 +7574,16 @@ function fbMapa(){const key=FB.t+'|'+FB.rows.length+'|'+SALES.length;
     if(!r){r=k;if(!canon[k])canon[k]=String(nm).trim()}
     return cache[k]=r};
   return FB._m={key,canon,de}}
+/* data da parcela no feedback: Data Confirmação (col. D) — quando o dinheiro entrou; com "Entrada do lead" no topo, a data do lead */
+const fbDataP=f=>fBase==='lead'?f.ld:(f.dc||f.vc);
 function fbStats(a,b){const M=fbMapa(),S={};
-  const g=k=>S[k]||(S[k]={k,leads:0,vendas:0,liq:0,byC:{},sales:[],rows:[]});
-  const gc=(o,c)=>o.byC[c]||(o.byC[c]={l:0,v:0,liq:0});
+  const g=k=>S[k]||(S[k]={k,leads:0,vendas:0,liq:0,vtot:0,byC:{},sales:[],rows:[],parc:[]});
+  const gc=(o,c)=>o.byC[c]||(o.byC[c]={l:0,v:0,liq:0,vtot:0});
   FB.rows.forEach(x=>{if(!x.d||x.d<a||x.d>b||!fbOk(x))return;const o=g(M.de(x.cons));o.leads++;o.rows.push(x);gc(o,x.camp).l++});
   SALES.forEach(s=>{const dt=finDate(s);if(!s.cs||!dt||dt<a||dt>b||!finOk(s))return;const o=g(M.de(s.cs));
-    o.vendas++;o.liq+=s.tot;o.sales.push(s);const c=gc(o,s.mi);c.v++;c.liq+=s.tot});
+    o.vendas++;o.vtot+=s.tot;o.sales.push(s);const c=gc(o,s.mi);c.v++;c.vtot+=s.tot});
+  /* líquido = parcelas da aba Lançamentos (Relatório Financeiro) pela data de cada parcela, como o próprio relatório soma */
+  FIN.forEach(f=>{const dt=fbDataP(f);if(!f.cs||!dt||dt<a||dt>b||!finOk(f))return;const o=g(M.de(f.cs));o.liq+=f.v;o.parc.push(f);gc(o,f.mi).liq+=f.v});
   return S}
 const fbUteis=(a,b)=>{let q=0;if(!a||!b||a>b)return 0;const d=parse(a),e=parse(b);for(;d<=e;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)q++}return q};
 const fbP=v=>v==null?'—':dd1(v*100)+'%';
@@ -7602,30 +7606,30 @@ function vFeedback(){
   if(carregando&&!FB.rows.length)return `<div class="fb"><div class="card"><p class="info" style="margin:0"><span class="em-spin"></span> Buscando os leads de cada consultor (período atual, anterior e carteira aberta)…</p></div></div>`;
   if(FB.err&&!FB.rows.length)return `<div class="fb"><div class="card"><p class="warn" style="margin:0">Não consegui ler os leads por consultor (${esc(FB.err)}). <button class="lnk" id="fbDe">tentar de novo</button></p></div></div>`;
   const [pa,pb]=prevRange(),M=fbMapa(),A=fbStats(d1,d2),P=pa?fbStats(pa,pb):null;
-  const lista=Object.values(A).filter(o=>o.leads||o.vendas).sort((x,y)=>(M.canon[x.k]||x.k).localeCompare(M.canon[y.k]||y.k,'pt-BR'));
+  const lista=Object.values(A).filter(o=>o.leads||o.vendas||o.liq).sort((x,y)=>(M.canon[x.k]||x.k).localeCompare(M.canon[y.k]||y.k,'pt-BR'));
   if(!lista.length)return `<div class="fb"><div class="card"><p class="info" style="margin:0">Nenhum consultor com leads ou vendas no recorte escolhido.</p></div></div>`;
-  let ck=fbN(FB.cons);if(!A[ck]||!(A[ck].leads||A[ck].vendas))ck=lista.slice().sort((x,y)=>y.liq-x.liq||y.leads-x.leads)[0].k;
+  let ck=fbN(FB.cons);if(!A[ck]||!(A[ck].leads||A[ck].vendas||A[ck].liq))ck=lista.slice().sort((x,y)=>y.liq-x.liq||y.leads-x.leads)[0].k;
   const nome=M.canon[ck]||ck,pri=nome.split(' ')[0],C=A[ck];
-  const Cp=P?(P[ck]||{leads:0,vendas:0,liq:0,byC:{},sales:[],rows:[]}):null;
+  const Cp=P?(P[ck]||{leads:0,vendas:0,liq:0,vtot:0,byC:{},sales:[],rows:[],parc:[]}):null;
   const F=fbCfg(),hojeS=iso(hoje);
   /* equipe */
-  const T={leads:0,vendas:0,liq:0,byC:{}};
-  lista.forEach(o=>{T.leads+=o.leads;T.vendas+=o.vendas;T.liq+=o.liq;
+  const T={leads:0,vendas:0,liq:0,vtot:0,byC:{}};
+  lista.forEach(o=>{T.leads+=o.leads;T.vendas+=o.vendas;T.liq+=o.liq;T.vtot+=o.vtot;
     Object.entries(o.byC).forEach(([c,v])=>{const t=T.byC[c]||(T.byC[c]={l:0,v:0,liq:0});t.l+=v.l;t.v+=v.v;t.liq+=v.liq})});
   const ativos=lista.filter(o=>o.leads>=10||o.vendas>0);
   const mediaLiq=ativos.length?ativos.reduce((q,o)=>q+o.liq,0)/ativos.length:0;
-  const convEq=T.leads?T.vendas/T.leads:null,ticketEq=T.vendas?T.liq/T.vendas:null;
+  const convEq=T.leads?T.vendas/T.leads:null,ticketEq=T.vendas?T.vtot/T.vendas:null;
   const convCampEq=c=>{const t=T.byC[c];return t&&t.l>=10?t.v/t.l:null};
   /* consultor */
   const conv=C.leads?C.vendas/C.leads:null,convP=Cp&&Cp.leads?Cp.vendas/Cp.leads:null;
-  const tk=C.vendas?C.liq/C.vendas:null,tkP=Cp&&Cp.vendas?Cp.liq/Cp.vendas:null;
+  const tk=C.vendas?C.vtot/C.vendas:null,tkP=Cp&&Cp.vendas?Cp.vtot/Cp.vendas:null;
   const lpv=C.vendas?C.leads/C.vendas:null,lpvP=Cp&&Cp.vendas?Cp.leads/Cp.vendas:null;
   const meus=FB.rows.filter(x=>fbOk(x)&&M.de(x.cons)===ck);
   const mov=meus.filter(x=>x.up&&x.up>=d1&&x.up<=d2),movP=pa?meus.filter(x=>x.up&&x.up>=pa&&x.up<=pb):[];
   const tmv=fbTmv(C.sales),tmvP=Cp?fbTmv(Cp.sales):null;
   const dLiq=Cp&&Cp.liq?(C.liq-Cp.liq)/Cp.liq*100:null;
   /* campanhas */
-  const camps=Object.entries(C.byC).map(([c,o])=>({c,l:o.l,v:o.v,liq:o.liq,conv:o.l?o.v/o.l:null,meta:convCampEq(c)}))
+  const camps=Object.entries(C.byC).map(([c,o])=>({c,l:o.l,v:o.v,liq:o.liq,vtot:o.vtot,conv:o.l?o.v/o.l:null,meta:convCampEq(c)}))
     .sort((a,b)=>b.liq-a.liq||b.l-a.l);
   const avaliaveis=camps.filter(o=>o.l>=5&&o.meta!=null);
   const acima=avaliaveis.filter(o=>o.conv>=o.meta).sort((a,b)=>(b.conv-b.meta)-(a.conv-a.meta));
@@ -7633,7 +7637,7 @@ function vFeedback(){
   /* ranking */
   const ordem=(arr,f)=>arr.filter(o=>f(o)!=null).sort((a,b)=>f(b)-f(a));
   const RK={liq:{n:'Líquido',f:o=>o.liq,arr:ativos,fmt:mo},vendas:{n:'Vendas',f:o=>o.vendas,arr:ativos,fmt:n},
-    conv:{n:'Conversão',f:o=>o.leads>=20?o.vendas/o.leads:null,arr:ativos,fmt:fbP},tk:{n:'Ticket médio',f:o=>o.vendas>=3?o.liq/o.vendas:null,arr:ativos,fmt:mo}};
+    conv:{n:'Conversão',f:o=>o.leads>=20?o.vendas/o.leads:null,arr:ativos,fmt:fbP},tk:{n:'Ticket médio',f:o=>o.vendas>=3?o.vtot/o.vendas:null,arr:ativos,fmt:mo}};
   const pos=k=>{const L=ordem(RK[k].arr,RK[k].f),i=L.findIndex(o=>o.k===ck);return {i,L}};
   const pLiq=pos('liq');
   /* dias úteis */
@@ -7673,12 +7677,13 @@ function vFeedback(){
   const sem=[];{let a=parse(d1);const fim=parse(d2);let i=1;
     while(a<=fim&&i<=6){const b=new Date(a);b.setDate(b.getDate()+6);if(b>fim||i===6)b.setTime(fim.getTime());
       const A_=iso(a),B_=iso(b);
-      sem.push({n:'Sem '+i,a:A_,b:B_,liq:C.sales.filter(s=>{const d=finDate(s);return d>=A_&&d<=B_}).reduce((q,s)=>q+s.tot,0),
+      sem.push({n:'Sem '+i,a:A_,b:B_,liq:C.parc.filter(f=>{const d=fbDataP(f);return d>=A_&&d<=B_}).reduce((q,f)=>q+f.v,0),
         v:C.sales.filter(s=>{const d=finDate(s);return d>=A_&&d<=B_}).length,l:C.rows.filter(x=>x.d>=A_&&x.d<=B_).length});
       a=new Date(b);a.setDate(a.getDate()+1);i++}}
   const sMx=Math.max(1,...sem.map(s=>s.liq));
   /* chips do panorama */
-  const parc=C.sales.filter(s=>(s.vz||0)>1).reduce((q,s)=>q+s.tot,0);
+  const parc=C.parc.filter(f=>(f.vz||0)>1).reduce((q,f)=>q+f.v,0);
+  const idsP=new Set(C.sales.map(s=>s.id)),posterior=C.parc.filter(f=>!idsP.has(f.id)).reduce((q,f)=>q+f.v,0);
   const antigas=C.sales.filter(s=>s.ld&&s.ld<d1);
   const topC=camps.filter(o=>o.liq>0)[0];
   /* projeção */
@@ -7755,6 +7760,7 @@ function vFeedback(){
     ${kp('Valor líquido',mo(C.liq),fbDl(C.liq,Cp?Cp.liq:null,mo))}
     ${kp('Tempo até a venda',tmv==null?'—':dd1(tmv)+' dias',tmvP!=null?fbDl(tmv,tmvP,v=>dd1(v)+' d',true):'<div class="fb-d z">do lead à venda (média por faixas)</div>')}</div>
     <div class="fb-chips">${C.liq?`<span>${pc(parc,C.liq)} do líquido em vendas parceladas</span>`:''}
+      ${posterior>0?`<span>${mo(posterior)} do líquido são parcelas de vendas fechadas antes do período</span>`:''}
       ${antigas.length?`<span>${n(antigas.length)} venda(s) de lead de períodos anteriores (${mo(antigas.reduce((q,s)=>q+s.tot,0))})</span>`:''}
       ${topC?`<span>${pc(topC.liq,C.liq)} do líquido vem de ${esc(nomeCamp(topC.c))}</span>`:''}</div></div>`);
   /* performance por campanha */
@@ -7763,7 +7769,7 @@ function vFeedback(){
       return `<div class="fb-cc"><div class="fb-ch"><b>${esc(nomeCamp(o.c))}</b><span class="fb-emp">${esc(empOf(o.c))}</span><b class="num fb-cv">${mo(o.liq)}</b></div>
         ${tem?`<div class="fb-cvb ${bom?'g':'r'}"><div><span>Conversão</span><b class="num">${fbP(o.conv)}</b></div><div class="r"><span>Média equipe</span><b class="num">${fbP(o.meta)}</b></div></div>`
           :o.l?`<div class="fb-cvb z"><div><span>Conversão</span><b class="num">${fbP(o.conv)}</b></div><div class="r"><span>Média equipe</span><b class="num">—</b></div></div>`:''}
-        <div class="fb-cs"><div><span>Leads</span><b class="num">${n(o.l)}</b></div><div><span>Vendas</span><b class="num">${n(o.v)}</b></div><div><span>Ticket</span><b class="num">${o.v?mo(o.liq/o.v):'—'}</b></div></div>
+        <div class="fb-cs"><div><span>Leads</span><b class="num">${n(o.l)}</b></div><div><span>Vendas</span><b class="num">${n(o.v)}</b></div><div><span>Ticket</span><b class="num">${o.v?mo(o.vtot/o.v):'—'}</b></div></div>
         ${!o.l?'<small class="fb-ob">venda sem lead atribuído no período (lead de outro mês ou de outra pessoa)</small>':''}</div>`}).join('')}</div>
       ${camps.length>10?`<p class="fb-nt">Mostrando as 10 campanhas com mais líquido de ${camps.length}.</p>`:''}`:'<p class="info">Sem leads ou vendas no período.</p>'}
     <p class="fb-nt">Média equipe = vendas ÷ leads de todos os consultores na mesma campanha e período (só campanhas com 10 leads ou mais na equipe).</p></div>`);
@@ -7823,8 +7829,8 @@ function vFeedback(){
       <input id="fbFx" value="${esc(F.faixas.join(', '))}" placeholder="ex.: 25000, 35000, 50000, 70000"></label>
       ${FB_ABERTAS.map(f=>`<label class="cf"><span>Chance de fechar em "${esc(f)}" (%)</span><input type="number" min="0" max="100" data-fbch="${esc(f)}" value="${esc(F.chance[f])}"></label>`).join('')}</div>
     <button class="btn" id="fbCfgSalva">Salvar</button></details>`);
-  H.push(`<p class="leg fb-w">Leads = base comercial (consultor = coluna VENDEDOR), pela data de criação. Vendas e líquido = faturamento (consultor = coluna R), pela data escolhida no topo
-    (${fBase==='lead'?'entrada do lead':'data da venda'}), status ${fSt==='TODOS'?'todos':esc(fSt)}. Conversão = vendas ÷ leads recebidos no período. Tempo até a venda pela média das faixas.</p>`);
+  H.push(`<p class="leg fb-w">Leads = base comercial (consultor = coluna VENDEDOR), pela data de criação. Líquido = soma do Valor Líquido das parcelas da planilha Relatório Financeiro (aba Lançamentos, consultor = coluna R) pela data de cada parcela
+    (${fBase==='lead'?'entrada do lead':'Data Confirmação'}), status ${fSt==='TODOS'?'todos':esc(fSt)} — o mesmo total do relatório. Vendas = lançamentos com a 1ª parcela no período; ticket = valor dessas vendas ÷ vendas. Conversão = vendas ÷ leads recebidos no período. Tempo até a venda pela média das faixas.</p>`);
   return `<div class="fb">${H.join('')}</div>`}
 function bindFeedback(){const g=id=>document.getElementById(id);
   const s=g('fbCons');if(s)s.onchange=e=>{FB.cons=e.target.value;try{localStorage.setItem('gwa.fb.cons',FB.cons)}catch(x){}render()};
