@@ -1880,30 +1880,45 @@ const pctN=v=>v==null?'—':dd1(v*100)+'%';
 const xN=v=>v==null?'—':dd1(v)+'x';
 
 /* ───── montagem da base consolidada de custos ───── */
+/* coluna A do RELATORIO_CAMPANHAS_2026: "dd/mm/aaaa" (dia, desde 30/11/2026), Date(...) ou "mm/aaaa" (mês, linhas antigas) */
+function metaData(v){if(v==null||v==='')return null;const t=String(v).trim();let m=t.match(/^(\d{1,2})\s*\/\s*(\d{4})$/);
+  if(m)return {mes:m[1].padStart(2,'0')+'/'+m[2]};
+  const d=/^\d{1,2}\/\d{1,2}\/\d{4}|^\d{4}-\d{1,2}-\d{1,2}|^Date\(/.test(t)||v instanceof Date?gdate(v):null;
+  return d?{d,mes:d.slice(5,7)+'/'+d.slice(0,4)}:null}
+/* tira as linhas de MÊS dos meses que já vêm dia a dia (senão o mesmo gasto conta duas vezes) */
+function metaUnico(rows){const MD=(rows||[]).map(r=>metaData(r&&r[0])),cd=new Set(MD.filter(x=>x&&x.d).map(x=>x.mes));
+  return (rows||[]).filter((r,i)=>MD[i]&&(MD[i].d||!cd.has(MD[i].mes)))}
 function buildCusto(meta,ads,off,metro,hist){
   const out=[];
   /* 1. META (RELATORIO_CAMPANHAS_2026) — mensal: A mes, I valor gasto, L campanha, M empresa */
   /* colunas pedidas: A mes, I gasto, L campanha, M empresa (+ F empresa da conta e K atualizacao, so como apoio) */
   const EMPS=['GWA','M12','OFF','IND'];
   EXCL={n:0,v:0,porMes:{}};
-  (meta||[]).forEach(r=>{
-    const mm=String(r[0]||'').trim().match(/^(\d{1,2})\s*\/\s*(\d{4})$/); if(!mm)return;
+  /* desde 30/11/2026 a coluna A traz o DIA do custo ("01/11/2026"): cada linha é o gasto real daquele dia, sem rateio.
+     Linhas antigas com só o mês ("09/2026") continuam valendo, rateadas pelos dias, mas só nos meses que não têm linhas por dia
+     (a aba tem as duas coisas: dias de jan a nov em cima, meses de jan a set embaixo — sem isso somaria em dobro). */
+  const MD=(meta||[]).map(r=>metaData(r[0])),comDia=new Set(MD.filter(x=>x&&x.d).map(x=>x.mes));
+  (meta||[]).forEach((r,ix)=>{
+    const D=MD[ix]; if(!D)return;
+    if(!D.d&&comDia.has(D.mes))return;               /* mês já veio dia a dia */
+    const y=+D.mes.slice(3), m=+D.mes.slice(0,2);
     const val=+r[1]||0; if(!val)return;
     if(!String(r[2]==null?'':r[2]).trim()){            /* sem campanha mapeada: fora do painel */
-      const k=mm[2]+'-'+String(+mm[1]).padStart(2,'0');EXCL.n++;EXCL.v+=val;
+      const k=y+'-'+String(m).padStart(2,'0');EXCL.n++;EXCL.v+=val;
       const o=EXCL.porMes[k]||(EXCL.porMes[k]={v:0,n:0,contas:{}});o.v+=val;o.n++;
       const ct=String(r[4]||'—').trim()||'—';o.contas[ct]=(o.contas[ct]||0)+val;return}
     const camp=nc(r[2]);
     const fEmp=String(r[4]||'').trim().toUpperCase();
     const emp=(CFG.empCamp||{})[camp]||String(r[3]||'').trim().toUpperCase()||(EMPS.indexOf(fEmp)>=0?fEmp:'NÃO MAPEADA');
-    const y=+mm[2], m=+mm[1];
+    const conta=String(r[6]==null?'':r[6]).trim();
+    if(D.d){out.push({d:D.d,camp,emp,val,src:'META',canal:'Meta',apx:false,semMapa:!r[2],conta});return}
     let nd=diasNoMes(y,m);
     /* mes em andamento: o gasto acumulado vai ate o dia anterior a atualizacao, nao ate o fim do mes */
     const up=gdate(r[5]);
     if(up&&+up.slice(0,4)===y&&+up.slice(5,7)===m)nd=Math.max(1,+up.slice(8,10)-1);
     const q=val/nd;
     for(let d=1;d<=nd;d++)out.push({d:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
-      camp,emp,val:q,src:'META',canal:'Meta',apx:true,semMapa:!r[2],conta:String(r[6]==null?'':r[6]).trim()});
+      camp,emp,val:q,src:'META',canal:'Meta',apx:true,semMapa:!r[2],conta});
   });
   /* 2. ADS (Custo campanhas Ads) — diario: A dia, E estado, F canal, K custo, P orcamento, Q campanha, R empresa */
   (ads||[]).forEach(r=>{
@@ -2263,8 +2278,8 @@ function pCustos(){
     ${kpi('Média por dia',fmtOr(sdiv(inv,new Set(rows.map(x=>x.d)).size),moS),null,'','',2)}
     ${kpi('Fontes',Object.keys(bySrc).length,null,'','',3,Object.keys(bySrc).map(k=>SRCLAB[k]).join(' · '))}
   </div>
-  ${apx?`<div class="warn"><div><b>Meta Ads é mensal.</b> A planilha traz o gasto fechado do mês; para os gráficos diários
-    ele é distribuído igualmente entre os dias do mês. Google Ads e Offline são diários reais.</div></div>`:''}
+  ${apx?`<div class="warn"><div><b>Parte do Meta Ads está por mês.</b> Nesses meses a planilha só traz o gasto fechado do mês, então nos gráficos diários
+    ele é distribuído igualmente entre os dias. Onde a planilha traz o dia (coluna A com a data), o custo é o real de cada dia.</div></div>`:''}
   <div class="card"><div class="ch"><h3>Por origem do custo</h3></div>
     <div class="dw">${donutV(slices,inv,'investimento')}
     <div class="lgd">${slices.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.k)} · ${moS(x.v)}</span>`).join('')}</div></div></div>
@@ -3714,9 +3729,9 @@ function vInicio(){
 const SEMBM='SEM VÍNCULO';
 const normT=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
 const RX_LIN=/(?:WHATSAPP|WAPP|WPP|ZAP)\s*(\d{4})(?!\d)/g;
-const mesTxt=v=>{const m=String(v==null?'':v).trim().match(/^(\d{1,2})\s*\/\s*(\d{4})$/);return m?m[1].padStart(2,'0')+'/'+m[2]:''};
+const mesTxt=v=>{const x=metaData(v);return x?x.mes:''};
 const mesIso=d=>d?d.slice(5,7)+'/'+d.slice(0,4):'';
-function bmMotor(meta,atv){
+function bmMotor(meta,atv){meta=metaUnico(meta);
   /* ordem: ajuste manual do admin > coluna BM da planilha (RELATORIO col. N e CAMPANHAS_ATIVAS col. O)
      > BM escrito no nome da conta > BM citado pelas campanhas da conta */
   const man=CFG.bmContas||{},acc={},src={},pl={},votos={};
@@ -3826,7 +3841,7 @@ function bmEmpMapa(M){const o={},man=CFG.bmEmp||{},BE=bmEmpresas(M||bmMotor(RAW.
 function bmsDaEmp(emp,M){const mp=bmEmpMapa(M);return BM_LISTA().filter(b=>mp[b]===emp)}
 function numCompleto(l){const c=CUBE.find(x=>String(x[3]||'').replace(/\D/g,'').slice(-4)===l);return c?c[3]:l}
 /* empresas que gastam em cada BM (pelas contas de anúncio da planilha de custos) */
-function bmEmpresas(M){const o={};(RAW.meta||[]).forEach(r=>{const a=String(r[6]==null?'':r[6]).trim(),bm=M.acc[a];if(!bm||!(+r[1]>0))return;
+function bmEmpresas(M){const o={};metaUnico(RAW.meta||[]).forEach(r=>{const a=String(r[6]==null?'':r[6]).trim(),bm=M.acc[a];if(!bm||!(+r[1]>0))return;
   const e=String(r[3]||r[4]||'').trim().toUpperCase();if(!e)return;(o[bm]||(o[bm]={}))[e]=(o[bm][e]||0)+(+r[1]||0)});return o}
 let vinFiltro='todos';
 /* todas as linhas de WhatsApp: leads do período (por empresa das campanhas), empresa definida, BM e alertas */
@@ -8223,8 +8238,9 @@ async function loadFin(){
    a resposta é tratada como incompleta — mantém a última versão boa e tenta de novo em 15 s (até 3 vezes). */
 let metaTent=0,cusAviso='';
 function metaSuspeita(meta,ant){
-  const soma=rows=>{const m={};(rows||[]).forEach(r=>{const v=+r[1]||0;if(!v)return;
-    const mes=String(r[0]||'').trim();const map=String(r[2]==null?'':r[2]).trim()!=='';
+  const soma=rows=>{const m={},MD=(rows||[]).map(r=>metaData(r[0])),cd=new Set(MD.filter(x=>x&&x.d).map(x=>x.mes));
+    (rows||[]).forEach((r,ix)=>{const v=+r[1]||0;if(!v||!MD[ix])return;if(!MD[ix].d&&cd.has(MD[ix].mes))return;
+    const mes=MD[ix].mes;const map=String(r[2]==null?'':r[2]).trim()!=='';
     const k=mes+'|'+(map?String(r[3]||'').trim().toUpperCase()||'?':'∅');m[k]=(m[k]||0)+v});return m};
   const ord=s=>s.split('/').reverse().join('');
   const N=soma(meta);
