@@ -5693,7 +5693,9 @@ function rnDados(X){
 /* ═════ slides ═════ */
 /* reunião da empresa OFF (offline) não leva "Online" no nome (03/12/2026) */
 const rnNomeR=()=>fE==='OFF'?'Reunião Offline':'Reunião Online';
-const rnOff=()=>fE==='OFF';
+/* layout novo (03/12/2026) para TODAS as reuniões, online e offline: capa sem os globais, globais no último slide,
+   Leads do Mês com custo, CPL, margem e % ICR por campanha. Só o nome muda: "Reunião Offline" para a OFF. */
+const rnLayoutNovo=()=>true;
 function rnCapa(pres,D){
   const s=pres.addSlide();s.background={color:K.bg};const T=D.T,P=D.P;
   s.addShape(pres.shapes.RECTANGLE,{x:10.15,y:0,w:3.18,h:7.5,fill:{color:'0C0703'},line:{color:'0C0703'}});
@@ -5709,8 +5711,8 @@ function rnCapa(pres,D){
   txt(s,rnNomeR(),{x:0.65,y:2.45,w:9,h:0.95,fontSize:54,bold:true});
   txt(s,fE,{x:0.65,y:3.42,w:9,h0:0,h:0.9,fontSize:54,bold:true,color:K.or});
   txt(s,'Análise executiva de resultados, eficiência de canais e direcionamentos estratégicos para escala.',{x:0.67,y:4.4,w:8.4,h:0.85,fontSize:17,color:K.tx2});
-  /* reunião offline (03/12/2026): os resultados globais saem da capa e vão para o último slide (rnFim) */
-  if(!rnOff()){s.addShape(pres.shapes.LINE,{x:0.9,y:5.68,w:11.6,h:0,line:{color:'333333',width:0.75}});
+  /* 03/12/2026: os resultados globais saem da capa e vão para o último slide (rnFim) — todas as reuniões */
+  if(!rnLayoutNovo()){s.addShape(pres.shapes.LINE,{x:0.9,y:5.68,w:11.6,h:0,line:{color:'333333',width:0.75}});
     rnGlobais(pres,s,T,P,5.84)}
   txt(s,`Documento Confidencial © ${parse(D.b).getFullYear()} GWA Consultoria. Todos os direitos reservados.`,{x:0.67,y:6.82,w:8,h:0.22,fontSize:7.5,color:K.dim});
   s.addShape(pres.shapes.RECTANGLE,{x:0,y:7.34,w:4.44,h:0.16,fill:{color:K.or},line:{color:K.or}});
@@ -6402,9 +6404,9 @@ function rnLeads(pres,D){
   /* por mídia (campanha) */
   const mid=D.camps.slice(0,5).map(c=>[{text:c.nome,options:{bold:true,color:K.txt,align:'left'}},vLead(R.int(c.o.leads)),
     R.p1(T.leads?c.o.leads/T.leads:null),{text:R.int(c.o.nv),options:{bold:true,color:K.gr}},R.p2(c.o.leads?c.o.nv/c.o.leads:null),{text:R.int(c.p?c.p.leads:null),options:{color:K.mut}}]);
-  /* reunião offline (03/12/2026): "Por mídia" ocupa a largura toda e ganha custo, CPL, margem e % ICR de cada campanha;
+  /* 03/12/2026 (todas as reuniões): "Por mídia" ocupa a largura toda e ganha custo, CPL, margem e % ICR de cada campanha;
      formulário e semana descem lado a lado */
-  const OFFL=rnOff();
+  const OFFL=rnLayoutNovo();
   if(OFFL){
     const pct=(v,bom)=>({text:v==null?'—':R.p1(v),options:{bold:true,color:v==null?K.mut:bom?K.gr:K.am}});
     const midC=D.camps.slice(0,5).map(c=>{const o=c.o;return [{text:c.nome,options:{bold:true,color:K.txt,align:'left',fit:'shrink'}},vLead(R.int(o.leads)),
@@ -6543,7 +6545,7 @@ function rnFim(pres,D){
     {x:1.8,y:3.3,w:9.7,h:0.9,fontSize:19,align:'center'});
   txt(s,`Os dados apresentados refletem o desempenho das campanhas de ${D.periodo} de ${parse(D.b).getFullYear()} e fornecem a clareza necessária para as otimizações e correções de rota das próximas semanas.`,
     {x:2.2,y:4.25,w:8.9,h:0.85,fontSize:12.5,color:K.sub,align:'center'});
-  if(rnOff()){   /* reunião offline: os resultados globais fecham a apresentação no lugar da frase */
+  if(rnLayoutNovo()){   /* os resultados globais fecham a apresentação no lugar da frase (todas as reuniões) */
     txt(s,'Resultados globais do período',{x:0.67,y:5.08,w:12,h:0.26,fontSize:10.5,bold:true,color:K.or,charSpacing:1});
     s.addShape(pres.shapes.LINE,{x:0.9,y:5.4,w:11.6,h:0,line:{color:'333333',width:0.75}});
     rnGlobais(pres,s,D.T,D.P,5.56)}
