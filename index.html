@@ -4362,7 +4362,22 @@ function anunRelHtml(a,b){
         <td><b>${n(row[t])}</b></td><td class="pct">${pcN(row[t],tot)}</td></tr>`}).join('')}</tbody>
     <tfoot><tr class="tt"><td class="lft"><b>Total</b></td>${L.map(o=>`<td><b>${n(o.leads)}</b></td><td class="pct">100%</td>`).join('')}
       <td><b>${n(tot)}</b></td><td class="pct">100%</td></tr></tfoot></table>`;
-  return cab+`<span class="m">${n(tot)} leads · ${n(A.T.ins)} inserções · cada dia: 00:00 até o próximo anúncio = 1º do dia; o último fica até 23:59</span></div>
+  /* desempenho de cada anúncio (03/12/2026): custo, CPL, leads e leads por saída (inserção) — ex.: 005 saiu 3 vezes e teve 30 leads = 10 por saída */
+  const lps=o=>o.ins?o.leads/o.ins:null,T=A.T,mxL=Math.max(0,...L.filter(o=>!o.sem).map(lps).filter(v=>v!=null));
+  const dsc=v=>v==null?'—':dd1(v);
+  const perf=`<table class="xl"><thead><tr><th>Anúncio</th><th>Saídas</th><th>Leads</th><th>Leads por saída</th><th>% dos leads</th><th>Custo</th><th>Custo por saída</th><th>CPL</th><th>Vendas</th><th>Conv.</th><th>Faturamento</th><th>ROAS</th></tr></thead>
+    <tbody>${L.map(o=>{const l=lps(o),top=!o.sem&&l!=null&&l===mxL&&L.filter(x=>!x.sem).length>1;
+      return `<tr><td class="lft"><b>${o.sem?esc(nomeCamp(camp))+' (sem anúncio)':esc(anunNome(o.cod))}</b>${!o.sem&&anunNome(o.cod)!==o.cod?` <span class="m">${esc(o.cod)}</span>`:''}${top?' <span class="tg g">mais leads por saída</span>':''}</td>
+        <td>${o.sem?'—':n(o.ins)}</td><td><b>${n(o.leads)}</b></td><td><b>${o.sem?'—':dsc(l)}</b></td><td class="pct">${pcN(o.leads,tot)}</td>
+        <td>${mc2(o.inv)}</td><td>${o.ins?mc2(o.inv/o.ins):'—'}</td><td>${fmtOr(o.cpl,mc2)}</td><td>${n(o.nv)}</td><td>${o.conv==null?'—':pctN(o.conv)}</td>
+        <td>${mo2(o.fat)}</td><td>${xN(o.roas)}</td></tr>`}).join('')}</tbody>
+    <tfoot><tr class="tt"><td class="lft"><b>Total</b></td><td><b>${n(T.ins)}</b></td><td><b>${n(T.leads)}</b></td><td><b>${dsc(lps(T))}</b></td><td class="pct">100%</td>
+      <td><b>${mc2(T.inv)}</b></td><td><b>${T.ins?mc2(T.inv/T.ins):'—'}</b></td><td><b>${fmtOr(T.cpl,mc2)}</b></td><td><b>${n(T.nv)}</b></td><td>${T.conv==null?'—':pctN(T.conv)}</td>
+      <td><b>${mo2(T.fat)}</b></td><td><b>${xN(T.roas)}</b></td></tr></tfoot></table>`;
+  return `<div class="card wide rp"><div class="ch"><h3>Desempenho por anúncio · ${esc(nomeCamp(camp))}</h3><span class="m">${dc(a)} a ${dc(b)} · ${n(T.ins)} saídas · ${n(T.leads)} leads · ${dsc(lps(T))} leads por saída</span></div>
+    <div class="tw">${perf}</div>
+    <p class="info" style="margin:6px 16px 12px">Saídas = inserções do anúncio no extrato da emissora. Leads por saída = leads do anúncio ÷ saídas. Custo de cada saída = custo realizado do mês ÷ saídas do mês; CPL = custo ÷ leads.</p></div>`
+    +cab+`<span class="m">${n(tot)} leads · ${n(A.T.ins)} inserções · cada dia: 00:00 até o próximo anúncio = 1º do dia; o último fica até 23:59</span></div>
     <div class="tw">${tab}</div>${A.semExtrato>0||Object.keys(A.mesesSem).length?`<p class="info" style="margin:6px 16px 12px">Meses sem extrato ficam na coluna "sem anúncio".</p>`:''}</div>`}
 
 /* ═════ Administração · Custo offline (histórico gravado) ═════ */
@@ -4480,12 +4495,12 @@ function aAnuncios(){
   const linha=o=>`<tr${o.sem?' class="tt"':''}><td class="lft"><b>${esc(o.cod)}</b>${o.sem?' <span class="tg s">sem anúncio</span>':''}${best&&o.cod===best.cod?' <span class="tg g">melhor ROAS</span>':''}</td>
     <td class="lft">${o.sem?'<span class="kp-h">dias sem inserção no extrato — fica na campanha</span>'
       :`<input data-an="${esc(o.cod)}" value="${esc((C.nomes||{})[o.cod]||'')}" placeholder="ex.: Reporte" aria-label="Nome do anúncio ${esc(o.cod)}">`}</td>
-    <td>${n(o.ins)}</td><td>${n(o.leads)}</td><td>${D.T.leads?pc(o.leads,D.T.leads):'—'}</td>
+    <td>${n(o.ins)}</td><td>${n(o.leads)}</td><td><b>${o.ins&&!o.sem?dd1(o.leads/o.ins):'—'}</b></td><td>${D.T.leads?pc(o.leads,D.T.leads):'—'}</td>
     <td>${n(o.nv)}</td><td>${o.conv==null?'—':pctN(o.conv)}</td>
     <td>${mo2(o.fat)}</td><td>${mc2(o.inv)}</td>
     <td>${fmtOr(o.cpl,mc2)}</td><td>${fmtOr(o.cac,mc2)}</td>
     <td class="h-${FX.roi(o.roi)}">${pctN(o.roi)}</td><td class="h-${FX.roas(o.roas)}">${xN(o.roas)}</td></tr>`;
-  const tot=`<tr class="tt"><td class="lft"><b>Total</b></td><td></td><td>${n(D.T.ins)}</td><td>${n(D.T.leads)}</td><td>100%</td>
+  const tot=`<tr class="tt"><td class="lft"><b>Total</b></td><td></td><td>${n(D.T.ins)}</td><td>${n(D.T.leads)}</td><td><b>${D.T.ins?dd1(D.T.leads/D.T.ins):'—'}</b></td><td>100%</td>
     <td>${n(D.T.nv)}</td><td>${D.T.conv==null?'—':pctN(D.T.conv)}</td><td>${mo2(D.T.fat)}</td><td>${mc2(D.T.inv)}</td>
     <td>${fmtOr(D.T.cpl,mc2)}</td><td>${fmtOr(D.T.cac,mc2)}</td>
     <td class="h-${FX.roi(D.T.roi)}">${pctN(D.T.roi)}</td><td class="h-${FX.roas(D.T.roas)}">${xN(D.T.roas)}</td></tr>`;
@@ -4514,7 +4529,7 @@ function aAnuncios(){
       :`Enquanto o extrato não for lido, tudo aparece numa linha só, como <b>${esc(D.camp)}</b> mesmo: ${mo2(D.semExtrato)} de custo e os leads do período. Nada se perde.`}</span></p>`:''}</div>
   <div class="card wide t"><div class="ch" style="padding:15px 16px 8px"><h3>Desempenho por anúncio</h3>
       <span class="m">${dc(d1)} a ${dc(d2)} · custo rateado pelas inserções de cada dia</span></div>
-    ${D.L.length?`<div class="tw"><table class="xl"><thead><tr><th>Anúncio</th><th>Nome na reunião</th><th>Inserções</th><th>Leads</th><th>%</th>
+    ${D.L.length?`<div class="tw"><table class="xl"><thead><tr><th>Anúncio</th><th>Nome na reunião</th><th>Inserções</th><th>Leads</th><th>Leads por saída</th><th>%</th>
         <th>Vendas</th><th>Conv.</th><th>Faturamento</th><th>Custo</th><th>CPL</th><th>CAC</th><th>ROI</th><th>ROAS</th></tr></thead>
       <tbody>${D.L.map(linha).join('')}</tbody><tfoot>${tot}</tfoot></table></div>
     <div class="acts" style="padding:12px 16px"><button class="btn pri" id="anSalva">Salvar nomes dos anúncios</button>
@@ -4705,7 +4720,7 @@ function rnLinkAplica(o){
   fE=o.e;d1=o.a;d2=o.b;per='custom';tab='resumo'}
 /* espera a primeira carga completa (leads, faturamento, custos e horários dos anúncios) e abre a apresentação */
 function rnLinkInicia(){
-  const t0=Date.now(),tit=`Reunião Online · ${fE} · ${dc(d1)} a ${dc(d2)}`;
+  const t0=Date.now(),tit=`${rnNomeR()} · ${fE} · ${dc(d1)} a ${dc(d2)}`;
   pvAbre(tit);pvMsg('Carregando os dados do painel…');
   let liberado=null;rnLinkExcluido(RN_LINK,rnExclLocal).then(x=>{liberado=!x;
     if(x){pvMsg('Este link de reunião foi excluído pelo administrador.',true);logEv('Reunião','link excluído aberto',false)}});
@@ -5416,7 +5431,7 @@ async function gerarReuniao(modo,soSec){
   if(!admOk()&&!RN_LINK){aviso('Entre na Administração para usar a Reunião');return}
   if(fE==='TODAS'){aviso('Escolha uma empresa no filtro de cima');return}
   const CF=rnCfg();rnTema(CF.tema);RN_SF=!!CF.semFat;
-  const titulo=soSec?`Prévia · ${(RN_MAP[soSec]||{}).n||soSec} · ${fE}`:`Reunião Online · ${fE} · ${dc(d1)} a ${dc(d2)}`;
+  const titulo=soSec?`Prévia · ${(RN_MAP[soSec]||{}).n||soSec} · ${fE}`:`${rnNomeR()} · ${fE} · ${dc(d1)} a ${dc(d2)}`;
   if(apresentar)pvAbre(titulo);
   rnBusy=true;rnMsg='Preparando os dados…';render();
   const passo=t=>{rnMsg=t;render();if(apresentar)pvMsg(t)};
@@ -5436,7 +5451,7 @@ async function gerarReuniao(modo,soSec){
     passo('Montando os slides…');
     const pres=apresentar?new PresHTML():new window.PptxGenJS();pres.layout='LAYOUT_WIDE';
     pres.author='GWA Consultoria';pres.company='GWA Consultoria';
-    pres.title=`Reunião Online - ${fE} - ${dc(d1)} a ${dc(d2)}`;
+    pres.title=`${rnNomeR()} - ${fE} - ${dc(d1)} a ${dc(d2)}`;
     const D=rnDados(extra);D.perfilCk=extra.perfil||{};
     /* cada item sabe a que bloco pertence (g, o que se reordena) e qual chave liga/desliga (sec) */
     const itens=[],add=(g,sec,fn)=>itens.push({g,sec,fn});
@@ -5462,6 +5477,8 @@ async function gerarReuniao(modo,soSec){
     const liga=it=>soSec?(it.sec===soSec||it.g===soSec):!!CF.sel[it.sec];
     const passos=[];
     ordem.forEach(g=>itens.forEach(it=>{if(it.g===g&&liga(it))passos.push([it.sec,it.fn])}));
+    /* o Encerramento (com os resultados globais na reunião offline) é sempre o último slide, mesmo que outro bloco esteja depois na ordem */
+    passos.sort((x,y)=>(x[0]==='fim')-(y[0]==='fim'));
     let feitos=0;
     for(const [sec,fn] of passos){
       try{fn.length===2?fn(pres,D):fn(pres);feitos++}
@@ -5674,6 +5691,9 @@ function rnDados(X){
     antTxt:`${dc(pa)} a ${dc(pb)}`}}
 
 /* ═════ slides ═════ */
+/* reunião da empresa OFF (offline) não leva "Online" no nome (03/12/2026) */
+const rnNomeR=()=>fE==='OFF'?'Reunião Offline':'Reunião Online';
+const rnOff=()=>fE==='OFF';
 function rnCapa(pres,D){
   const s=pres.addSlide();s.background={color:K.bg};const T=D.T,P=D.P;
   s.addShape(pres.shapes.RECTANGLE,{x:10.15,y:0,w:3.18,h:7.5,fill:{color:'0C0703'},line:{color:'0C0703'}});
@@ -5686,18 +5706,12 @@ function rnCapa(pres,D){
   txt(s,D.mesAno,{x:10.95,y:0.66,w:1.73,h:0.4,fontSize:10.5,bold:true,color:K.or,align:'center',valign:'middle'});
   txt(s,'Período: '+D.periodo,{x:10.3,y:1.1,w:2.45,h:0.22,fontSize:8,color:K.mut,align:'right'});
   s.addShape(pres.shapes.RECTANGLE,{x:0.67,y:1.98,w:1.0,h:0.08,fill:{color:K.or},line:{color:K.or}});
-  txt(s,'Reunião Online',{x:0.65,y:2.45,w:9,h:0.95,fontSize:54,bold:true});
+  txt(s,rnNomeR(),{x:0.65,y:2.45,w:9,h:0.95,fontSize:54,bold:true});
   txt(s,fE,{x:0.65,y:3.42,w:9,h0:0,h:0.9,fontSize:54,bold:true,color:K.or});
   txt(s,'Análise executiva de resultados, eficiência de canais e direcionamentos estratégicos para escala.',{x:0.67,y:4.4,w:8.4,h:0.85,fontSize:17,color:K.tx2});
-  s.addShape(pres.shapes.LINE,{x:0.9,y:5.68,w:11.6,h:0,line:{color:'333333',width:0.75}});
-  const st=(c,p,bom)=>{const v=vr(c,p);if(v==null)return['Novo',K.bl];if(Math.abs(v)<0.05)return['Estável',K.gr];
-    return (v>0)===bom?['Em Alta ↑',K.gr]:['Atenção ↓',K.am]};
-  const K4=[['Contratos',R.int(T.nv),st(T.nv,P.nv,true)],['Leads Gerados',R.int(T.leads),st(T.leads,P.leads,true)],
-    ['ROI Global',T.roi==null?'—':Math.round(T.roi*100)+'%',st(T.roi,P.roi,true)],['ROAS Global',R.x2(T.roas),st(T.roas,P.roas,true)]];
-  K4.forEach(([l,v,[sx,sc]],i)=>{const x=[0.67,3.17,6.3,9.65][i];
-    s.addShape(pres.shapes.LINE,{x,y:5.84,w:0,h:0.7,line:{color:K.or,width:1.5}});
-    txt(s,l,{x:x+0.22,y:5.82,w:2.6,h:0.22,fontSize:9.5,color:K.sub});
-    txt(s,[{text:v,options:{fontSize:32,bold:true,color:K.txt}},{text:'  '+sx,options:{fontSize:10,bold:true,color:sc}}],{x:x+0.2,y:6.02,w:3,h:0.6,valign:'bottom'})});
+  /* reunião offline (03/12/2026): os resultados globais saem da capa e vão para o último slide (rnFim) */
+  if(!rnOff()){s.addShape(pres.shapes.LINE,{x:0.9,y:5.68,w:11.6,h:0,line:{color:'333333',width:0.75}});
+    rnGlobais(pres,s,T,P,5.84)}
   txt(s,`Documento Confidencial © ${parse(D.b).getFullYear()} GWA Consultoria. Todos os direitos reservados.`,{x:0.67,y:6.82,w:8,h:0.22,fontSize:7.5,color:K.dim});
   s.addShape(pres.shapes.RECTANGLE,{x:0,y:7.34,w:4.44,h:0.16,fill:{color:K.or},line:{color:K.or}});
   s.addShape(pres.shapes.RECTANGLE,{x:4.44,y:7.34,w:8.89,h:0.16,fill:{color:'1A1A1A'},line:{color:'1A1A1A'}})}
@@ -6388,17 +6402,33 @@ function rnLeads(pres,D){
   /* por mídia (campanha) */
   const mid=D.camps.slice(0,5).map(c=>[{text:c.nome,options:{bold:true,color:K.txt,align:'left'}},vLead(R.int(c.o.leads)),
     R.p1(T.leads?c.o.leads/T.leads:null),{text:R.int(c.o.nv),options:{bold:true,color:K.gr}},R.p2(c.o.leads?c.o.nv/c.o.leads:null),{text:R.int(c.p?c.p.leads:null),options:{color:K.mut}}]);
-  tabela(0.62,2.42,6.2,2.3,'Por mídia','leads · % · vendas · conv.',[hd(['Mídia','Leads','%','Vendas','Conv','Mês ant.']),...mid],[1.5,0.8,0.7,0.8,0.8,0.9],K.bl);
+  /* reunião offline (03/12/2026): "Por mídia" ocupa a largura toda e ganha custo, CPL, margem e % ICR de cada campanha;
+     formulário e semana descem lado a lado */
+  const OFFL=rnOff();
+  if(OFFL){
+    const pct=(v,bom)=>({text:v==null?'—':R.p1(v),options:{bold:true,color:v==null?K.mut:bom?K.gr:K.am}});
+    const midC=D.camps.slice(0,5).map(c=>{const o=c.o;return [{text:c.nome,options:{bold:true,color:K.txt,align:'left',fit:'shrink'}},vLead(R.int(o.leads)),
+      R.p1(T.leads?o.leads/T.leads:null),{text:R.int(o.nv),options:{bold:true,color:K.gr}},R.p2(o.conv),
+      {text:R.m0(o.inv),options:{bold:true,color:K.txt}},{text:o.cpl==null?'—':R.m2(o.cpl),options:{bold:true,color:K.or2}},
+      pct(o.margem,o.margem!=null&&o.margem>=(T.margem==null?0:T.margem)),pct(o.icr,o.icr!=null&&o.icr<=(T.icr==null?1:T.icr)),
+      {text:R.int(c.p?c.p.leads:null),options:{color:K.mut}}]});
+    midC.push([{text:'Total',options:{bold:true,color:K.or,align:'left'}},vLead(R.int(T.leads)),'100%',{text:R.int(T.nv),options:{bold:true,color:K.gr}},R.p2(T.conv),
+      {text:R.m0(T.inv),options:{bold:true,color:K.or}},{text:T.cpl==null?'—':R.m2(T.cpl),options:{bold:true,color:K.or}},
+      {text:T.margem==null?'—':R.p1(T.margem),options:{bold:true,color:K.or}},{text:T.icr==null?'—':R.p1(T.icr),options:{bold:true,color:K.or}},{text:R.int(P.leads),options:{color:K.mut}}]);
+    tabela(0.62,2.42,12.11,2.36,'Por mídia (campanha)','custo · CPL · margem após mídia · % ICR',
+      [hd(['Mídia','Leads','%','Vendas','Conv','Custo','CPL','Margem','% ICR','Mês ant.']),...midC],[2.55,0.95,0.8,0.9,0.95,1.35,1.2,1.05,1.05,0.95],K.bl)}
+  else tabela(0.62,2.42,6.2,2.3,'Por mídia','leads · % · vendas · conv.',[hd(['Mídia','Leads','%','Vendas','Conv','Mês ant.']),...mid],[1.5,0.8,0.7,0.8,0.8,0.9],K.bl);
   /* por formulário */
   const fm=(D.forms||[]).slice(0,5).map(f=>{const v=Object.entries(f.tab).filter(([t])=>/^venda/i.test(t)).reduce((q,[,n])=>q+n,0);
     const nj=(f.fs||[]).length;
     return [{text:(f.nome||nomeForm(f.f))+(nj>1?`  (${nj} formulários)`:''),options:{bold:true,color:K.txt,align:'left',fit:'shrink'}},vLead(R.int(f.t)),R.p1(T.leads?f.t/T.leads:null),{text:R.int(v),options:{bold:true,color:K.gr}},{text:f.ant?R.int(f.ant.t):'—',options:{color:K.mut}}]});
-  tabela(0.62,4.88,6.2,2.14,'Por formulário de cadastro','volume no período · nomes iguais somam',[hd(['Formulário','Leads','%','Vendas','Mês ant.']),...(fm.length?fm:[[{text:'Sem formulário com volume',options:{color:K.mut}},'—','—','—','—']])],[2.2,0.85,0.75,0.85,0.95],K.pu);
+  if(OFFL)tabela(0.62,4.94,6.2,2.08,'Por formulário de cadastro','volume no período · nomes iguais somam',[hd(['Formulário','Leads','%','Vendas','Mês ant.']),...(fm.length?fm:[[{text:'Sem formulário com volume',options:{color:K.mut}},'—','—','—','—']])],[2.2,0.85,0.75,0.85,0.95],K.pu);
+  else tabela(0.62,4.88,6.2,2.14,'Por formulário de cadastro','volume no período · nomes iguais somam',[hd(['Formulário','Leads','%','Vendas','Mês ant.']),...(fm.length?fm:[[{text:'Sem formulário com volume',options:{color:K.mut}},'—','—','—','—']])],[2.2,0.85,0.75,0.85,0.95],K.pu);
   /* por semana */
   const sem=(D.W||[]).filter(w=>!w.ant).map(w=>[{text:w.n.replace('Semana ','S'),options:{bold:true,color:K.txt,align:'left'}},vLead(R.int(w.leads)),
     {text:R.int(w.nv),options:{bold:true,color:K.gr}},R.p2(w.conv)]);
   /* sem o quadro de linhas de WhatsApp: a semana ocupa a coluna direita inteira (mesma altura de mídia + formulário) */
-  tabela(7.02,2.42,5.71,4.6,'Por semana','leads · vendas · conversão',[hd(['Semana','Leads','Vendas','Conv']),...(sem.length?sem:[[{text:'Sem semana fechada',options:{color:K.mut}},'—','—','—']])],[1.4,1.2,1.1,1.25],K.am,true)}
+  tabela(7.02,OFFL?4.94:2.42,5.71,OFFL?2.08:4.6,'Por semana','leads · vendas · conversão',[hd(['Semana','Leads','Vendas','Conv']),...(sem.length?sem:[[{text:'Sem semana fechada',options:{color:K.mut}},'—','—','—']])],[1.4,1.2,1.1,1.25],K.am,!OFFL)}
 
 /* ═════ Vendas fechadas dentro do próprio mês (tabulação Venda na base) ═════ */
 function rnVendaMes(pres,D){
@@ -6493,6 +6523,16 @@ function rnTempo(pres,D){
   s.addTable(rows.map(r=>r.map(c=>typeof c==='string'?{text:c,options:{color:K.tx2}}:c)),{x:0.8,y:5.62,w:11.75,colW:[3.0,1.4,1.9,1.8,1.8,1.85],rowH:Math.min(0.3,1.2/Math.max(1,rows.length-1)),fontFace:FT,fontSize:8.5,align:'center',
     border:{type:'solid',pt:0.5,color:K.ln},valign:'middle'})}
 
+/* os 4 resultados globais (contratos, leads, ROI, ROAS) com o status contra o período anterior */
+function rnGlobais(pres,s,T,P,y){
+  const st=(c,p,bom)=>{const v=vr(c,p);if(v==null)return['Novo',K.bl];if(Math.abs(v)<0.05)return['Estável',K.gr];
+    return (v>0)===bom?['Em Alta ↑',K.gr]:['Atenção ↓',K.am]};
+  const K4=[['Contratos',R.int(T.nv),st(T.nv,P.nv,true)],['Leads Gerados',R.int(T.leads),st(T.leads,P.leads,true)],
+    ['ROI Global',T.roi==null?'—':Math.round(T.roi*100)+'%',st(T.roi,P.roi,true)],['ROAS Global',R.x2(T.roas),st(T.roas,P.roas,true)]];
+  K4.forEach(([l,v,[sx,sc]],i)=>{const x=[0.67,3.17,6.3,9.65][i];
+    s.addShape(pres.shapes.LINE,{x,y,w:0,h:0.7,line:{color:K.or,width:1.5}});
+    txt(s,l,{x:x+0.22,y:y-0.02,w:2.6,h:0.22,fontSize:9.5,color:K.sub});
+    txt(s,[{text:v,options:{fontSize:32,bold:true,color:K.txt}},{text:'  '+sx,options:{fontSize:10,bold:true,color:sc}}],{x:x+0.2,y:y+0.18,w:3,h:0.6,valign:'bottom'})})}
 function rnFim(pres,D){
   const s=pres.addSlide();s.background={color:'0A0705'};
   s.addShape(pres.shapes.OVAL,{x:1.5,y:-2.5,w:10.3,h:7.5,fill:{color:'140B05'},line:{color:'140B05'}});
@@ -6503,10 +6543,14 @@ function rnFim(pres,D){
     {x:1.8,y:3.3,w:9.7,h:0.9,fontSize:19,align:'center'});
   txt(s,`Os dados apresentados refletem o desempenho das campanhas de ${D.periodo} de ${parse(D.b).getFullYear()} e fornecem a clareza necessária para as otimizações e correções de rota das próximas semanas.`,
     {x:2.2,y:4.25,w:8.9,h:0.85,fontSize:12.5,color:K.sub,align:'center'});
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:2.8,y:5.3,w:7.7,h:0.95,rectRadius:0.08,fill:{color:'1A0F06'},line:{color:'3A2210'}});
+  if(rnOff()){   /* reunião offline: os resultados globais fecham a apresentação no lugar da frase */
+    txt(s,'Resultados globais do período',{x:0.67,y:5.08,w:12,h:0.26,fontSize:10.5,bold:true,color:K.or,charSpacing:1});
+    s.addShape(pres.shapes.LINE,{x:0.9,y:5.4,w:11.6,h:0,line:{color:'333333',width:0.75}});
+    rnGlobais(pres,s,D.T,D.P,5.56)}
+  else{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:2.8,y:5.3,w:7.7,h:0.95,rectRadius:0.08,fill:{color:'1A0F06'},line:{color:'3A2210'}});
   txt(s,[{text:'"Grandes resultados exigem ',options:{color:K.txt}},{text:'resiliência',options:{color:K.or,bold:true}},{text:' e ',options:{color:K.txt}},
-    {text:'adaptação contínua',options:{color:K.or,bold:true}},{text:'. Vamos avançar!"',options:{color:K.txt}}],{x:3.0,y:5.3,w:7.3,h:0.95,fontSize:15,align:'center',valign:'middle'});
-  txt(s,`Reunião Online - (${D.periodo}) - ${fE}`,{x:3.5,y:6.75,w:6.33,h:0.3,fontSize:9.5,color:K.mut,align:'center'})}
+    {text:'adaptação contínua',options:{color:K.or,bold:true}},{text:'. Vamos avançar!"',options:{color:K.txt}}],{x:3.0,y:5.3,w:7.3,h:0.95,fontSize:15,align:'center',valign:'middle'})}
+  txt(s,`${rnNomeR()} - (${D.periodo}) - ${fE}`,{x:3.5,y:6.75,w:6.33,h:0.3,fontSize:9.5,color:K.mut,align:'center'})}
 
 /* ═════ VIEW ═════ */
 function vReuniao(){
@@ -6517,7 +6561,7 @@ function vReuniao(){
   const dis=!temEmp||rnBusy?' disabled':'';
   return `
   <div class="card wide rnw">
-    <div class="rn-t"><div><div class="eyebrow">Reunião Online</div>
+    <div class="rn-t"><div><div class="eyebrow">${rnNomeR()}</div>
       <h2 class="dsn">${temEmp?esc(fE):'Escolha uma empresa'}</h2>
       <p class="dsp">${dl(d1)} a ${dl(d2)} <span>· comparado com ${dc(pa)} a ${dc(pb)}</span></p></div>
       <div class="rn-bs"><button class="btn pri rn-b" id="btApresentar"${dis}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M5 4v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4M12 15v4M8 21l4-2 4 2M10 7.5v4l3.5-2z"/></svg>${rnBusy?'Preparando…':'Apresentar'}</button>
@@ -6656,16 +6700,16 @@ function rnAnun(pres,D){
    ['Faturamento',R.fm0(T.fat),K.gr,T.roas!=null?`ROAS ${R.x2(T.roas)}x`:'sem venda ligada']]
     .forEach(([rot,v,cor,ex],i)=>kpiBox(pres,s,0.62+i*3.05,1.3,2.9,1.08,rot,v,cor,ex));
   /* tabela: um anúncio por linha */
-  const rows=[cabT(['Anúncio','Ins.','Leads','% leads','Vendas','Conv.','Custo','CPL','Faturamento','ROAS'])];
+  const rows=[cabT(['Anúncio','Saídas','Leads','Leads/saída','% leads','Vendas','Conv.','Custo','CPL','Faturamento','ROAS'])];
   A.L.forEach(o=>rows.push([{text:o.sem?o.cod+' (sem anúncio)':anunNome(o.cod),options:{bold:true,align:'left',color:o.sem?K.mut:K.txt}},
-    o.sem?'—':R.int(o.ins),R.int(o.leads),T.leads?R.p1(o.leads/T.leads):'—',R.int(o.nv),R.p1(o.conv),
+    o.sem?'—':R.int(o.ins),R.int(o.leads),{text:o.sem||!o.ins?'—':R.d1(o.leads/o.ins),options:{bold:true,color:K.or2}},T.leads?R.p1(o.leads/T.leads):'—',R.int(o.nv),R.p1(o.conv),
     R.m0(o.inv),o.cpl==null?'—':R.m2(o.cpl),R.fm0(o.fat),
     {text:o.roas==null?'—':R.x2(o.roas)+'x',options:{bold:true,color:o.roas==null?K.mut:o.roas>=(T.roas||0)?K.gr:K.am}}]));
-  rows.push([{text:'Total',options:{bold:true,align:'left',color:K.or}},R.int(T.ins),R.int(T.leads),'100%',R.int(T.nv),
+  rows.push([{text:'Total',options:{bold:true,align:'left',color:K.or}},R.int(T.ins),R.int(T.leads),{text:T.ins?R.d1(T.leads/T.ins):'—',options:{bold:true,color:K.or}},'100%',R.int(T.nv),
     R.p1(T.conv),R.m0(T.inv),T.cpl==null?'—':R.m2(T.cpl),R.fm0(T.fat),
     {text:T.roas==null?'—':R.x2(T.roas)+'x',options:{bold:true,color:K.or}}]);
   const hT=Math.min(3.1,0.34*rows.length+0.1);
-  tbl(pres,s,0.62,2.62,7.5,hT,rows,[1.35,0.45,0.55,0.6,0.6,0.55,0.85,0.8,0.95,0.8]);
+  tbl(pres,s,0.62,2.62,7.5,hT,rows,[1.1,0.5,0.5,0.72,0.63,0.5,0.5,0.78,0.74,0.79,0.74]);
   /* participação de leads ao lado */
   card(pres,s,8.35,2.62,4.36,hT);
   txt(s,'Participação nos leads',{x:8.55,y:2.76,w:4,h:0.24,fontSize:9.5,bold:true,color:K.sub});
@@ -6681,6 +6725,8 @@ function rnAnun(pres,D){
   const melhor=comR[0],pior=comR.length>1?comR[comR.length-1]:null;
   const cpl=ord.filter(o=>o.cpl!=null).sort((a,b)=>a.cpl-b.cpl)[0];
   const L=[];
+  const porSaida=ord.filter(o=>o.ins>0).sort((a,b)=>b.leads/b.ins-a.leads/a.ins)[0];
+  if(porSaida&&ord.length>1)L.push(`Mais leads por saída: ${anunNome(porSaida.cod)}, com ${R.d1(porSaida.leads/porSaida.ins)} leads a cada inserção (média do período: ${R.d1(T.ins?T.leads/T.ins:null)}).`);
   if(maisLeads)L.push(`${anunNome(maisLeads.cod)} puxou o volume: ${R.int(maisLeads.leads)} leads em ${R.int(maisLeads.ins)} ${maisLeads.ins===1?'inserção':'inserções'} (${T.leads?R.p1(maisLeads.leads/T.leads):'—'} do total).`);
   if(cpl)L.push(`Menor CPL: ${anunNome(cpl.cod)}, a ${R.m2(cpl.cpl)} por lead.`);
   if(melhor)L.push(`Melhor retorno: ${anunNome(melhor.cod)}, com ROAS de ${R.x2(melhor.roas)}x${pior?` contra ${R.x2(pior.roas)}x de ${anunNome(pior.cod)}`:''}.`);
