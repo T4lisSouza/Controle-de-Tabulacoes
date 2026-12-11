@@ -1073,6 +1073,29 @@ body.tv.side{padding-left:0}
 .ec-mt.g .ec-mt-b i{background:var(--green)}.ec-mt.y .ec-mt-b i{background:var(--gold)}.ec-mt.r .ec-mt-b i{background:var(--rose)}
 .ec-mt-b em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink2)}
 .hero-mt{display:inline-flex;margin-left:8px;vertical-align:1px}
+/* ── metas: resumos e investimento (11/12/2026) ── */
+.mt-res{display:flex;gap:10px;align-items:flex-start;background:var(--accent-s);border:1px solid rgba(232,113,31,.22);border-radius:12px;padding:10px 13px;margin:0 0 12px}
+.mt-res>b{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-d);background:var(--card);border-radius:99px;padding:3px 9px;margin-top:1px}
+.mt-res p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+@media(max-width:520px){.mt-res{flex-direction:column;gap:6px}}
+.mt-rsl{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.mt-rsl li{font-size:14px;line-height:1.5;padding:9px 12px 9px 14px;border-radius:10px;background:var(--card2);border-left:3px solid var(--slate)}
+.mt-rsl li.g{border-left-color:var(--green)}.mt-rsl li.r{border-left-color:var(--rose)}.mt-rsl li.y{border-left-color:var(--gold)}.mt-rsl li.m{border-left-color:var(--accent)}
+.mt-dec{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;border-radius:13px;margin-bottom:12px;background:var(--slate-s)}
+.mt-dec b{font-size:20px;font-weight:800;letter-spacing:-.02em}.mt-dec span{font-size:13px;font-weight:700;color:var(--ink2)}
+.mt-dec.g{background:var(--green-s)}.mt-dec.g b{color:var(--green)}.mt-dec.y{background:rgba(248,192,0,.16)}.mt-dec.y b{color:var(--yel-ink)}.mt-dec.r{background:var(--rose-s)}.mt-dec.r b{color:var(--rose)}
+.mt-iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:900px){.mt-iv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mt-iv>div{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;min-width:0}
+.mt-iv span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.mt-iv b{display:block;font-size:18px;font-weight:800;margin:3px 0 1px}.mt-iv small{font-size:11.5px;color:var(--ink3)}
+.mt-iv .rd b{color:var(--rose)}.mt-iv .gn b{color:var(--green)}
+.mt-src{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px}.mt-src>span{color:var(--ink3);font-weight:700}
+.mt-src em{font-style:normal;display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line2);border-radius:99px;padding:4px 11px}
+.mt-src em i{width:8px;height:8px;border-radius:50%}.mt-src small{color:var(--ink3)}
+.mt-dc{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.mt-dc.g{background:var(--green-s);color:var(--green)}.mt-dc.y{background:rgba(248,192,0,.16);color:var(--yel-ink)}.mt-dc.r{background:var(--rose-s);color:var(--rose)}.mt-dc.s{background:var(--slate-s);color:var(--slate)}
+.mt-tb td .kp-h{font-size:10.5px;color:var(--ink3);white-space:normal;max-width:220px;margin-top:2px}
 /* ── metas: dias úteis e relatório (11/12/2026) ── */
 .mt-bar .mt-dl{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .mt-dl button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:11px;padding:8px 13px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
@@ -8156,11 +8179,12 @@ function mtAval(o,P){const c=o.c||mtVazio(),p=o.p||mtVazio();
   const vRest=fpv?falta/fpv:null,lRest=vRest!=null&&lpv!=null?vRest*lpv:null;
   const lDiaAt=P.fc?c.leads/P.fc:null,lDiaNec=lRest!=null?(P.rc?lRest/P.rc:null):null;
   const dn=(c.dn||0)+(p.dn||0),tmv=dn?((c.dsum||0)+(p.dsum||0))/dn:null;
-  return Object.assign(o,{c,p,cpl,lpv,fpv,proj,pm,st,falta,vNecMes,lNecMes,vRest,lRest,lDiaAt,lDiaNec,tmv,cedo,P})}
+  const ci=c.inv||0,icr=ci>0&&c.fat>0?ci/c.fat:null,roas=ci>0?c.fat/ci:null,cac=ci>0&&c.nv?ci/c.nv:null,cplAt=ci>0&&c.leads?ci/c.leads:null;
+  return Object.assign(o,{c,p,cpl,lpv,fpv,proj,pm,st,falta,vNecMes,lNecMes,vRest,lRest,lDiaAt,lDiaNec,tmv,cedo,P,icr,roas,cac,cplAt})}
 /* monta as entidades de cada nível com meta, realizado, período anterior e semanas */
 function mtDados(){
   const [pa,pb]=prevRange(),P=mtPace(d1,d2),Pp=pa?mtPace(pa,pb):null,C=mtCfg(),pf=mtFator();
-  const pick=o=>o?{leads:o.leads||0,nv:o.nv||0,fat:o.fat||0,dsum:o.dsum||0,dn:o.dn||0,inv:o.inv||0}:mtVazio();
+  const pick=o=>o?{leads:o.leads||0,nv:o.nv||0,fat:o.fat||0,dsum:o.dsum||0,dn:o.dn||0,inv:o.inv||0,src:o.src||{}}:mtVazio();
   /* empresas (sempre todas, para dividir a meta) */
   let EC={},EP={};comEmpresa('TODAS',()=>{EC=dsAgg(d1,d2,K_EMP);EP=pa?dsAgg(pa,pb,K_EMP):{}});
   const OKE=EMPS_OK();
@@ -8169,14 +8193,15 @@ function mtDados(){
   const metaEmp=e=>{const v=+C.emp[e];return v>0?{v,sug:false}:{v:baseT?C.geral*base(e)/baseT:0,sug:true}};
   const emps=empL.map(e=>{const m=metaEmp(e);return mtAval({k:e,nome:e,tipo:'emp',meta:m.v*pf,sug:m.sug,c:pick(EC[e]),p:pick(EP[e])},P)})
     .filter(o=>o.c.fat||o.c.leads||o.p.fat).sort((a,b)=>b.meta-a.meta);
-  /* campanhas (da empresa do topo, ou todas) */
-  const sc=fCamp;fCamp=null;let CC={},CP={};try{CC=dsAgg(d1,d2,K_CAMP);CP=pa?dsAgg(pa,pb,K_CAMP):{}}finally{fCamp=sc}
+  /* campanhas de todas as empresas (o nível Campanhas mostra só as da empresa do topo: campsTop) */
+  let CC={},CP={};comEmpresa('TODAS',()=>{CC=dsAgg(d1,d2,K_CAMP);CP=pa?dsAgg(pa,pb,K_CAMP):{}});
   const campL=[...new Set([...Object.keys(CC),...Object.keys(CP)])].filter(k=>k&&k!==BL&&k!=='NÃO MAPEADA'&&empOf(k)!=='—');
   const bC=k=>(CC[k]?CC[k].fat:0)+(CP[k]?CP[k].fat:0),bE={};campL.forEach(k=>{const e=empOf(k);bE[e]=(bE[e]||0)+bC(k)});
   const camps=campL.map(k=>{const e=empOf(k),v=+C.camp[k],me=metaEmp(e).v;
     const meta=v>0?v:(bE[e]?me*bC(k)/bE[e]:0);
     return mtAval({k,nome:nomeCamp(k),emp:e,tipo:'camp',meta:meta*pf,sug:!(v>0),c:pick(CC[k]),p:pick(CP[k])},P)})
-    .filter(o=>o.c.fat||o.c.leads||o.p.fat||o.p.leads).sort((a,b)=>b.meta-a.meta||b.c.leads-a.c.leads);
+    .filter(o=>o.c.fat||o.c.leads||o.p.fat||o.p.leads||o.c.inv).sort((a,b)=>b.meta-a.meta||b.c.leads-a.c.leads);
+  const campsTop=fE==='TODAS'?camps:camps.filter(o=>o.emp===fE);
   /* consultores (base comercial + Relatório Financeiro, mesma leitura do Feedback) */
   let cons=null;
   if(FB.rows.length){const M=fbMapa(),A=fbStats(d1,d2),B=pa?fbStats(pa,pb):{};
@@ -8189,7 +8214,7 @@ function mtDados(){
       .sort((x,y)=>(y.c.fat-x.c.fat)||x.nome.localeCompare(y.nome,'pt-BR'))}
   /* geral = recorte do topo (todas, uma empresa ou uma campanha) */
   const T=dsTot(d1,d2),TP=pa?dsTot(pa,pb):null;
-  const metaG=fCamp?((camps.find(o=>o.k===fCamp)||{}).meta||0):fE!=='TODAS'?((emps.find(o=>o.k===fE)||{}).meta||metaEmp(fE).v*pf):C.geral*pf;
+  const metaG=fCamp?((campsTop.find(o=>o.k===fCamp)||{}).meta||0):fE!=='TODAS'?((emps.find(o=>o.k===fE)||{}).meta||metaEmp(fE).v*pf):C.geral*pf;
   const geral=mtAval({k:'*',nome:fCamp?nomeCamp(fCamp):empNome(),tipo:'geral',meta:metaG,sug:fCamp?!(+C.camp[fCamp]>0):fE!=='TODAS'?!(+C.emp[fE]>0):!C.salvo,c:pick(T),p:pick(TP)},P);
   /* melhores performances (pedido de 11/12/2026: "melhorar os cálculos com base nas melhores performances") */
   const tot=x=>({l:x.c.leads+x.p.leads,v:x.c.nv+x.p.nv,f:x.c.fat+x.p.fat});
@@ -8200,14 +8225,14 @@ function mtDados(){
       bench.cons={lpv:s.l/s.v,fpv:s.f/s.v,nomes:top.map(x=>x.nome),n:ok.length}}
     const okT=cons.filter(x=>tot(x).v>=5);
     if(okT.length>=3){const topT=quart(okT,x=>-(tot(x).f/tot(x).v)),s=topT.reduce((q,x)=>{const t=tot(x);q.v+=t.v;q.f+=t.f;return q},{v:0,f:0});bench.tk={fpv:s.f/s.v,nomes:topT.map(x=>x.nome)}}}
-  {const scope=camps.filter(x=>(fE==='TODAS'||x.emp===fE)&&(!fCamp||x.k===fCamp)),ok=scope.filter(x=>{const t=tot(x);return t.l>=50&&t.v>=3});
+  {const scope=campsTop.filter(x=>!fCamp||x.k===fCamp),ok=scope.filter(x=>{const t=tot(x);return t.l>=50&&t.v>=3});
     if(ok.length){const b=ok.slice().sort((a,b)=>tot(a).l/tot(a).v-tot(b).l/tot(b).v)[0],t=tot(b);bench.camp={lpv:t.l/t.v,fpv:t.f/t.v,nome:b.nome,cpl:b.cpl}}}
   {const meses={};/* melhor mês dos últimos 6 no faturamento do recorte (conversão do mês) */
     SER.forEach(r=>{if(!dsOkL(r[1]))return;const m=r[0].slice(0,7);(meses[m]=meses[m]||{l:0,v:0,f:0}).l+=r[3]});
     SALES.forEach(x=>{const d=finDate(x);if(!d||!dsOkF(x))return;const m=d.slice(0,7);if(meses[m])meses[m].v++});
     const ms=Object.entries(meses).filter(([,o])=>o.l>=100&&o.v>=5);
     if(ms.length>1){const [m,o]=ms.sort((a,b)=>a[1].l/a[1].v-b[1].l/b[1].v)[0];bench.mes={lpv:o.l/o.v,nome:mesBR(m)}}}
-  return {P,Pp,pa,pb,pf,C,geral,emps,camps,cons,bench}}
+  return {P,Pp,pa,pb,pf,C,geral,emps,camps,campsTop,cons,bench}}
 /* faturamento por semana (segunda a domingo), últimas 8 semanas até o fim do período */
 function mtSemanas(o){
   const M=o.tipo==='cons'?fbMapa():null;
@@ -8244,14 +8269,165 @@ function mtInicioChip(o){if(!o||!o.meta)return '';const pm=o.pm||0,cor=(MT_ST[o.
   return `<div class="ec-mt ${cor}" title="Meta do período: ${mo(o.meta)} · projeção ${mo(o.proj)}"><div class="ec-mt-t"><span>Meta ${moS(o.meta)}</span><b>${{ok:'Dentro',at:'Atenção',fora:'Fora',cedo:'Início do mês',sem:'—'}[o.st]||'—'}${o.st!=='cedo'?' · '+Math.round(pm*100)+'%':''}</b></div>
     <div class="ec-mt-b"><i style="width:${Math.min(100,o.meta?o.c.fat/o.meta*100:0).toFixed(1)}%"></i>${o.P.aberto?`<em style="left:${Math.min(100,o.P.tu?o.P.fu/o.P.tu*100:0).toFixed(1)}%"></em>`:''}</div></div>`}
 
+/* ═════ Metas · investimento, campanhas da empresa e resumos (11/12/2026) ═════
+   Pedido: "um resumo explicando (o número de leads em verde é o que precisamos fazer); com base no custo atual, quanto a mais
+   vou precisar investir para chegar nesse número; algo para ajudar quando precisar aumentar e quando reduzir o investimento;
+   visão de custos bem completa; ao selecionar a empresa, visão detalhada das campanhas dela; um resumo por área". */
+const mtRes=t=>t?`<div class="mt-res"><b>Em resumo</b><p>${t}</p></div>`:'';
+const mtPct=v=>v==null||!isFinite(v)?'—':dd1(v*100).replace(/,0$/,'')+'%';
+function mtFx(){const f=CFG.faixas||{};return {bom:(+f.icrBom||25)/100,ok:(+f.icrOk||40)/100}}
+/* campanhas da entidade (para custo e detalhe): empresa → as dela; campanha → as da mesma empresa; geral → recorte do topo */
+function mtCampsDe(D,o){if(o.tipo==='emp')return D.camps.filter(x=>x.emp===o.k);
+  if(o.tipo==='camp')return D.camps.filter(x=>x.emp===o.emp);
+  if(o.tipo==='geral')return fCamp?D.camps.filter(x=>x.k===fCamp):D.campsTop;return []}
+/* decisão por campanha pelo %ICR (custo ÷ faturamento) deste período + o anterior, com as faixas do painel (Configuração) */
+function mtDec(x,cacMed){const F=mtFx(),I=(x.c.inv||0)+(x.p.inv||0),Fa=x.c.fat+x.p.fat,V=x.c.nv+x.p.nv;
+  if(!(I>0))return {k:'s',t:'Sem custo',r:'sem investimento de mídia registrado'};
+  if(!V||!(Fa>0))return I>=Math.max(1500,(cacMed||0)*1.5)?{k:'r',t:'Reduzir',r:`${mc(I)} investidos sem venda (este período + o anterior)`}:{k:'s',t:'Pouco dado',r:'ainda sem venda para avaliar'};
+  if(V<3)return {k:'s',t:'Pouco dado',r:`só ${V} venda${V>1?'s':''} para avaliar`};
+  const icr=I/Fa;
+  if(icr<=F.bom)return {k:'g',t:'Aumentar',r:`%ICR ${mtPct(icr)}: cada R$ 1 investido volta R$ ${dd1(Fa/I)}`,icr};
+  if(icr<=F.ok)return {k:'y',t:'Manter',r:`%ICR ${mtPct(icr)}: aceitável, sem folga para crescer`,icr};
+  return {k:'r',t:'Reduzir',r:`%ICR ${mtPct(icr)}: a mídia leva ${mtPct(icr)} do faturamento`,icr}}
+const mtNm=x=>x.nome+(x.emp&&x.nome.toUpperCase().indexOf(x.emp)<0?' ('+x.emp+')':'');
+const mtDecChip=d=>`<span class="mt-dc ${d.k}" title="${esc(d.r)}">${esc(d.t)}</span>`;
+/* recomendação de investimento da entidade: leads que faltam × custo por lead pago, contra o ritmo atual de investimento */
+function mtInv(o,cs){const P=o.P,c=o.c;if(o.tipo==='cons')return null;
+  const pg=cs.filter(x=>(x.c.inv||0)>0);let li=0,ll=0;pg.forEach(x=>{li+=x.c.inv;ll+=x.c.leads});
+  if(o.tipo==='camp'){li=c.inv||0;ll=li>0?c.leads:0}
+  let cpl=ll>=30&&li>0?li/ll:null,cplDe='leads pagos deste período';
+  if(cpl==null){let a=0,b=0;(o.tipo==='camp'?[o]:pg).forEach(x=>{a+=(x.c.inv||0)+(x.p.inv||0);b+=x.c.leads+x.p.leads});
+    if(b>=20&&a>0){cpl=a/b;cplDe='leads pagos deste período + o anterior'}}
+  if(cpl==null&&o.cpl){cpl=o.cpl;cplDe='todos os leads (este período + o anterior)'}
+  const inv=c.inv||0,invDia=P.fc?inv/P.fc:0,invProj=P.aberto?invDia*P.tc:inv;
+  const orgDia=P.fc?Math.max(0,c.leads-ll)/P.fc:0;   /* leads sem custo (orgânico, indicação…) continuam entrando */
+  const r={inv,invDia,invProj,cpl,cplDe,ll,li,orgDia,cac:c.nv&&inv?inv/c.nv:null,roas:inv?c.fat/inv:null,icr:inv&&c.fat?inv/c.fat:null,
+    margem:c.fat-inv,src:c.src||{},invP:o.p.inv||0,fatP:o.p.fat||0};
+  if(o.lNecMes!=null&&cpl)r.invNecMes=Math.max(0,o.lNecMes-orgDia*P.tc)*cpl;
+  if(!P.aberto){r.dec='fechado';return r}
+  if(!inv&&!r.invP){r.dec='semcusto';return r}
+  if(!o.meta||o.lRest==null||!cpl){r.dec='sem';return r}
+  if(!o.falta){r.dec='batida';return r}
+  const rc=Math.max(1,P.rc),pagosNec=Math.max(0,o.lRest-orgDia*rc);
+  r.invNec=pagosNec*cpl;r.invRitmo=invDia*rc;r.dif=r.invNec-r.invRitmo;r.diaNec=r.invNec/rc;r.leadsNec=pagosNec;
+  r.tarde=o.tmv!=null&&P.rc<=o.tmv;
+  {const cm=mtCacMed(cs),dg=cs.map(x=>({x,k:mtDec(x,cm).k}));r.nRed=dg.filter(y=>y.k==='r').length;
+    let a=0,b=0;dg.filter(y=>y.k==='g').forEach(({x})=>{a+=x.c.inv||0;b+=x.c.leads});
+    if(b>=30&&a>0&&a/b<cpl*0.9&&o.tipo!=='camp'){r.cplBom=a/b;r.diaBom=(r.dif>0?r.dif*r.cplBom/cpl:0)/rc}}
+  const base=Math.max(r.invRitmo,1);
+  if(r.dif>base*0.05){r.dec='aumentar';r.extra=r.dif;r.extraDia=r.dif/rc}
+  else if(r.dif<-base*0.15){r.corte=Math.max(0,r.invRitmo-r.invNec*1.1);r.corteDia=r.corte/rc;
+    r.dec=r.corte<base*0.08?'manter':(o.st==='fora'||o.st==='at')?'segura':'reduzir'}
+  else r.dec='manter';
+  return r}
+/* frase da decisão (tela e relatório) */
+function mtInvTxt(o,r){if(!r)return null;const F=mtFx();
+  const caro=r.icr!=null&&r.icr>F.ok;
+  switch(r.dec){
+    case 'aumentar':return {k:'g',t:`Aumentar ≈ ${mc(r.extraDia)} por dia`,
+      x:`Para entrar os ${n(Math.ceil(o.lRest))} leads que faltam, com o custo por lead atual (${mc2(r.cpl)}), o investimento precisa passar de ${mc(r.invDia)} para cerca de <b>${mc(r.diaNec)} por dia</b> até o fim — <b>${mc(r.extra)} a mais</b> no período.`
+        +(r.cplBom?` Colocando o dinheiro novo só nas campanhas marcadas "Aumentar" (custo por lead ${mc2(r.cplBom)}), bastam cerca de <b>${mc(r.diaBom)} a mais por dia</b>.`:'')
+        +(r.tarde?` Atenção: faltam ${n(o.P.rc)} dias e o lead leva ${dd1(o.tmv)} dias em média para fechar — lead comprado agora vira venda mais no próximo período; para este, o que resolve é converter a carteira.`:'')
+        +(caro?` O %ICR está alto (${mtPct(r.icr)}): ponha o dinheiro novo nas campanhas marcadas "Aumentar".`:'')};
+    case 'reduzir':return {k:'y',t:`Pode reduzir até ≈ ${mc(r.corteDia)} por dia`,
+      x:`No ritmo atual entram ${dd1(o.lDiaAt)} leads por dia e a meta pede ${dd1(o.lDiaNec)}. Mesmo cortando ${mc(r.corte)} até o fim (com 10% de folga), os leads ainda cobrem a meta.`
+        +(r.nRed?` Corte primeiro ${r.nRed>1?`nas ${r.nRed} campanhas marcadas`:'na campanha marcada'} "Reduzir".`
+          :r.icr!=null&&r.icr<=F.bom?` Mas a mídia está dando retorno (%ICR ${mtPct(r.icr)}: cada R$ 1 volta R$ ${dd1(1/r.icr)}), então <b>cortar não é obrigatório</b> — manter adianta vendas do próximo período. Se for economizar, tire das campanhas de %ICR mais alto.`:'')
+        +` Na prática, corte aos poucos (comece com ≈ ${mc(r.corteDia/2)} por dia) e acompanhe uma semana: os leads de agora também são as vendas do próximo período.`};
+    case 'segura':return {k:'y',t:'Manter — não reduzir agora',
+      x:`Os leads estão sobrando (${dd1(o.lDiaAt)} por dia para ${dd1(o.lDiaNec)} necessários), mas a projeção está em ${mtPct(o.pm)} da meta: <b>o gargalo é conversão e ticket</b>, não investimento. Antes de cortar, trabalhe melhor os leads que já entram; se ainda quiser economizar, tire só das campanhas marcadas "Reduzir".`};
+    case 'manter':return {k:'n',t:`Manter o investimento (${mc(r.invDia)} por dia)`,
+      x:`O ritmo de leads (${dd1(o.lDiaAt||0)} por dia) está no tamanho que a meta pede (${dd1(o.lDiaNec||0)} por dia). Mantenha e acompanhe: se o custo por lead subir ou a conversão cair, revise.`+(caro?` O %ICR está alto (${mtPct(r.icr)}): troque verba das campanhas "Reduzir" para as "Aumentar".`:'')};
+    case 'batida':return {k:'g',t:'Meta batida',
+      x:`A meta do período já foi alcançada. O investimento daqui até o fim forma a carteira do próximo período — mantenha nas campanhas com %ICR bom e reduza nas marcadas "Reduzir".`};
+    case 'fechado':return {k:'n',t:'Período fechado',x:`Foram investidos ${mc(r.inv)} em mídia${r.roas?`, com ROAS ${xN(r.roas)} e %ICR ${mtPct(r.icr)}`:''}.`};
+    case 'semcusto':return {k:'n',t:'Sem custo de mídia',x:'Não há investimento de mídia registrado neste recorte (este período e o anterior).'};
+    default:return {k:'n',t:'Sem dados para recomendar',x:'Ainda faltam vendas ou custo por lead para calcular quanto investir.'}}}
+/* resumo do período em frases curtas (tela e relatório) */
+function mtResumo(o,D,G,A,r,cs){const P=o.P,R=[];const st=(MT_ST[o.st]||MT_ST.sem)[0];
+  if(o.meta)R.push(['m',`<b>Meta:</b> ${mo(o.c.fat)} de ${mo(o.meta)} (${mtPct(o.c.fat/o.meta)})${P.aberto?` com ${mtPct(P.tu?P.fu/P.tu:1)} dos dias úteis passados. No ritmo atual fecha em <b>${mo(o.proj)}</b> — ${st.toLowerCase()}${o.st!=='cedo'&&o.pm!=null?` (${mtPct(o.pm)})`:''}`:' — período fechado'}.`]);
+  if(o.falta&&o.lDiaNec!=null&&o.lDiaAt!=null&&P.aberto){const ok=o.lDiaAt>=o.lDiaNec;
+    R.push([ok?'g':'r',`<b>Leads:</b> faltam ${n(Math.ceil(o.lRest))} leads até ${dc(d2)} = <b>${dd1(o.lDiaNec)} por dia</b>; hoje entram ${dd1(o.lDiaAt)} por dia → ${ok?`<b>sobra volume</b> (${xN(o.lDiaAt/o.lDiaNec)} o necessário)`:`<b>faltam ${dd1(o.lDiaNec-o.lDiaAt)} leads por dia</b>`}.`])}
+  else if(!o.falta&&o.meta)R.push(['g','<b>Leads:</b> a meta já foi alcançada; os leads de agora formam a carteira do próximo período.']);
+  const T=mtInvTxt(o,r);if(T&&r&&r.dec!=='semcusto')R.push([T.k==='g'?'g':T.k==='y'?'y':'m',`<b>Investimento:</b> ${T.t.charAt(0).toLowerCase()+T.t.slice(1)}${r.dec==='aumentar'&&r.cplBom?` (ou ≈ ${mc(r.diaBom)} por dia se for só para as campanhas "Aumentar")`:''}${r.cpl?` · custo por lead ${mc2(r.cpl)}`:''}${r.roas?` · ROAS ${xN(r.roas)}`:''}.`]);
+  if(G&&G.pior&&G.pior.r<0.97)R.push(['r',`<b>O que mais caiu:</b> ${G.pior.n.toLowerCase()}, ${mtPct(1-G.pior.r)} pior que no período anterior.`]);
+  if(cs&&cs.length>1){const cm=mtCacMed(cs),dec=cs.map(x=>({x,d:mtDec(x,cm)}));
+    const up=dec.filter(y=>y.d.k==='g').sort((a,b)=>a.d.icr-b.d.icr).slice(0,3).map(y=>mtNm(y.x)),dn=dec.filter(y=>y.d.k==='r').sort((a,b)=>(b.d.icr||9)-(a.d.icr||9)).slice(0,3).map(y=>mtNm(y.x));
+    if(up.length||dn.length)R.push(['m',`<b>Campanhas:</b> ${up.length?`pôr mais verba em ${esc(up.join(', '))}`:''}${up.length&&dn.length?'; ':''}${dn.length?`tirar ou rever ${esc(dn.join(', '))}`:''}.`])}
+  if(A)R.push(['y',`<b>Como fechar o que falta (${mo(A.gap)}):</b> +${n(Math.ceil(A.extraL))} leads, ou conversão de ${mtPct(A.conv)} para ${mtPct(A.convAlvo)}, ou ticket de ${mo(A.fpv)} para ${mo(A.fpvAlvo)} — ou um pouco de cada (+${mtPct(A.g-1)}).`]);
+  else if(D.bench.cons&&o.lpv&&D.bench.cons.lpv<o.lpv&&o.meta&&o.fpv){const eco=o.meta/o.fpv*(o.lpv-D.bench.cons.lpv);
+    R.push(['g',`<b>Oportunidade:</b> convertendo como os 25% melhores (LPV ${dd1(D.bench.cons.lpv)}), a meta pediria ${n(Math.round(eco))} leads a menos${r&&r.cpl?` — cerca de ${mc(eco*r.cpl)} de mídia`:''}.`])}
+  return R}
+function mtCacMed(cs){let i=0,v=0;cs.forEach(x=>{i+=(x.c.inv||0)+(x.p.inv||0);v+=x.c.nv+x.p.nv});return v?i/v:null}
+/* resumo do planejamento reverso: o que cada número quer dizer */
+function mtResPlan(o,r){if(o.lpv==null||o.fpv==null)return '';
+  let t=`Para bater ${mo(o.meta)}, com cada venda valendo em média ${mo(o.fpv)}, são <b>${n(Math.ceil(o.vNecMes))} vendas</b>. Hoje são precisos ${dd1(o.lpv)} leads para fechar 1 venda (conversão ${pctN(1/o.lpv)}), então a meta pede <b>${n(Math.ceil(o.lNecMes))} leads</b> no período.`;
+  if(!o.falta)return t+' A meta já foi alcançada: os leads que entrarem agora formam a carteira do próximo período.';
+  t+=` Já entraram ${n(o.c.leads)}; faltam <b>${n(Math.ceil(o.lRest))} leads</b>`;
+  if(o.lDiaNec==null||o.lDiaAt==null||!o.P.aberto)return t+'.';
+  t+=` até ${dc(d2)}, ou seja, <b>${dd1(o.lDiaNec)} por dia</b> (o número em ${o.lDiaAt>=o.lDiaNec?'verde':'vermelho'}). `;
+  if(o.lDiaAt>=o.lDiaNec)t+=`Hoje entram ${dd1(o.lDiaAt)} por dia, ${xN(o.lDiaAt/o.lDiaNec)} o necessário: <b>volume de leads não é o problema</b>${o.st==='fora'||o.st==='at'?' — o que segura a meta é transformar esses leads em venda (conversão) e o valor de cada venda (veja "Como recuperar")':'. Dá para manter ou até reduzir o investimento (veja "Investimento em mídia")'}.`;
+  else t+=`Hoje entram só ${dd1(o.lDiaAt)} por dia: <b>faltam ${dd1(o.lDiaNec-o.lDiaAt)} leads por dia</b>${r&&r.cpl?` — com o custo por lead atual (${mc2(r.cpl)}) isso é cerca de <b>${mc((o.lDiaNec-o.lDiaAt)*r.cpl)} a mais por dia</b> em mídia`:''}.`;
+  return t}
+/* cartão "Investimento em mídia" */
+function mtInvCard(o,r,cs){if(!r)return '';const T=mtInvTxt(o,r),P=o.P,F=mtFx();
+  const fxI=v=>v==null?'':v<=F.bom?'g':v<=F.ok?'y':'r';
+  const k=(rot,v,sub,cl)=>`<div class="${cl||''}"><span>${rot}</span><b class="num">${v}</b><small>${sub||''}</small></div>`;
+  const srcs=Object.entries(r.src).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const [pa,pb]=prevRange(),Pp=pa?mtPace(pa,pb):null,vI=P.fc&&Pp&&Pp.tc&&r.invP?vr(r.inv/P.fc,r.invP/Pp.tc):null;
+  return `<div class="card wide"><div class="mt-st2">Investimento em mídia · aumentar ou reduzir?</div>
+    ${mtRes(`${T.t}. ${T.x}`)}
+    <div class="mt-dec ${T.k}"><b>${T.t}</b>${r.invNec!=null?`<span>Precisa: ${mc(r.diaNec)}/dia · Hoje: ${mc(r.invDia)}/dia${r.dec==='aumentar'&&r.cplBom?` · só nas campanhas "Aumentar": +${mc(r.diaBom)}/dia`:''}</span>`:''}</div>
+    <div class="mt-iv">
+      ${k('Investido no período',mc(r.inv),`${mc(r.invDia)} por dia${vI!=null?' · '+sinal(vI)+' vs anterior':''}`)}
+      ${k(P.aberto?'Projeção no ritmo atual':'Total do período',mc(r.invProj),P.aberto?`até ${dc(d2)}`:'')}
+      ${k('Para a meta inteira',r.invNecMes!=null?mc(r.invNecMes):'—','leads necessários × custo por lead',r.invNecMes!=null&&r.invNecMes>r.invProj*1.05?'rd':'')}
+      ${k('Custo por lead (CPL)',r.cpl?mc2(r.cpl):'—',r.cplDe)}
+      ${k('Custo por venda (CAC)',r.cac?mc(r.cac):'—',r.cac&&o.fpv?`${mtPct(r.cac/o.fpv)} do valor de uma venda`:'investimento ÷ vendas')}
+      ${k('ROAS',r.roas?xN(r.roas):'—','faturamento ÷ investimento')}
+      ${k('%ICR',mtPct(r.icr),`custo ÷ faturamento · bom até ${mtPct(F.bom)}`,fxI(r.icr)==='r'?'rd':fxI(r.icr)==='g'?'gn':'')}
+      ${k('Faturamento após mídia',mo(r.margem),r.icr!=null?`margem ${mtPct(1-r.icr)}`:'faturamento − investimento')}</div>
+    ${srcs.length?`<div class="mt-src"><span>Por origem:</span>${srcs.map(([s,v])=>`<em><i style="background:${SRCCOL[s]||'var(--slate)'}"></i>${esc(SRCLAB[s]||s)} <b>${mc(v)}</b> <small>${mtPct(v/(r.inv||1))}</small></em>`).join('')}</div>`:''}
+    <p class="mt-nt">Como calculamos: leads que faltam (descontando os que entram sem custo, ${dd1(r.orgDia)} por dia) × custo por lead (${r.cplDe}) = investimento que a meta pede até o fim; comparamos com o ritmo atual de investimento. Aumentar quando falta mais de 5%; reduzir só quando sobra mais de 15% e a projeção está dentro da meta (deixando 10% de folga). %ICR: verde até ${mtPct(F.bom)}, amarelo até ${mtPct(F.ok)} (Configuração → faixas).</p></div>`}
+/* tabela de investimento por campanha: onde pôr e onde tirar */
+function mtInvTab(o,cs,tit){const L=cs.filter(x=>(x.c.inv||0)>0||(x.p.inv||0)>0||x.c.leads>=20).sort((a,b)=>(b.c.inv||0)-(a.c.inv||0)||b.c.leads-a.c.leads);
+  if(!L.length)return '';const cm=mtCacMed(cs),F=mtFx(),fxI=v=>v==null?'':v<=F.bom?'h-g':v<=F.ok?'h-y':'h-r';
+  const D=L.map(x=>({x,d:mtDec(x,cm)})),cnt=k=>D.filter(y=>y.d.k===k).length;
+  const ti=L.reduce((q,x)=>q+(x.c.inv||0),0),tl=L.reduce((q,x)=>q+x.c.leads,0),tv=L.reduce((q,x)=>q+x.c.nv,0),tf=L.reduce((q,x)=>q+x.c.fat,0);
+  const up=D.filter(y=>y.d.k==='g').map(y=>mtNm(y.x)),dn=D.filter(y=>y.d.k==='r').map(y=>mtNm(y.x));
+  return `<div class="card wide t"><div class="ch" style="padding:15px 16px 8px"><h3>${esc(tit)}</h3><span class="m">${cnt('g')} para aumentar · ${cnt('y')} manter · ${cnt('r')} reduzir</span></div>
+    <div style="padding:0 16px">${mtRes(`${up.length?`<b>Onde pôr mais verba</b> (quando precisar de mais leads): ${esc(up.slice(0,4).join(', '))}${up.length>4?'…':''} — custam pouco perto do que faturam. `:''}${dn.length?`<b>Onde tirar ou rever:</b> ${esc(dn.slice(0,4).join(', '))}${dn.length>4?'…':''} — a mídia leva parte grande do faturamento (ou gastou sem vender). `:''}${!up.length&&!dn.length?'Nenhuma campanha com sinal claro para aumentar ou reduzir: mantenha e acompanhe. ':''}A decisão usa este período + o anterior para não reagir a poucos dias.`)}</div>
+    <div class="tw"><table class="xl mt-tb"><thead><tr><th class="lft">Campanha</th><th>Investido</th><th>Por dia</th><th>Leads</th><th>CPL</th><th>Vendas</th><th>Custo por venda</th><th>Faturamento</th><th>ROAS</th><th>%ICR</th><th>Após mídia</th><th>Decisão</th></tr></thead>
+    <tbody>${D.map(({x,d})=>{const i=x.c.inv||0;return `<tr class="mt-r${x.k===o.k?' on':''}" data-mtgc="${esc(x.k)}">
+      <td class="lft"><b>${esc(x.nome)}</b>${o.tipo==='geral'&&fE==='TODAS'&&x.nome.toUpperCase().indexOf(x.emp)<0?` <span class="m">${esc(x.emp)}</span>`:''}</td>
+      <td><b>${i?mc(i):'—'}</b></td><td>${i&&o.P.fc?mc(i/o.P.fc):'—'}</td><td>${n(x.c.leads)}</td><td>${x.cplAt?mc2(x.cplAt):'—'}</td><td>${n(x.c.nv)}</td>
+      <td>${x.cac?mc(x.cac):'—'}</td><td>${mo(x.c.fat)}</td><td>${x.roas?xN(x.roas):'—'}</td><td class="${fxI(x.icr)}">${mtPct(x.icr)}</td>
+      <td>${i?mo(x.c.fat-i):'—'}</td><td>${mtDecChip(d)}<div class="kp-h">${esc(d.r)}</div></td></tr>`}).join('')}
+      <tr class="tt"><td class="lft">Total</td><td>${mc(ti)}</td><td>${o.P.fc?mc(ti/o.P.fc):'—'}</td><td>${n(tl)}</td><td>${ti&&tl?mc2(ti/tl):'—'}</td><td>${n(tv)}</td><td>${ti&&tv?mc(ti/tv):'—'}</td>
+        <td>${mo(tf)}</td><td>${ti?xN(tf/ti):'—'}</td><td class="${fxI(ti&&tf?ti/tf:null)}">${mtPct(ti&&tf?ti/tf:null)}</td><td>${mo(tf-ti)}</td><td></td></tr></tbody></table></div>
+    <p class="info" style="margin:6px 16px 12px">Números deste período. Decisão pelo %ICR (custo ÷ faturamento) deste período + o anterior: <b>Aumentar</b> até ${mtPct(F.bom)} · <b>Manter</b> até ${mtPct(F.ok)} · <b>Reduzir</b> acima disso ou quando gastou 1,5× o custo médio de uma venda sem vender. Menos de 3 vendas = pouco dado. Clique numa campanha para abrir a meta dela.</p></div>`}
+
+/* campanhas da empresa: meta, LPV e leads de cada uma (pedido: "ao selecionar a empresa, visão detalhada das campanhas dela") */
+function mtCampTab(o,cs){const eN=o.tipo==='emp'?o.k:fE,L=cs.slice().sort((a,b)=>b.meta-a.meta||b.c.leads-a.c.leads);
+  const fora=L.filter(x=>x.st==='fora'||x.st==='at'),dentro=L.filter(x=>x.st==='ok'),falt=L.filter(x=>x.falta&&x.lDiaNec!=null&&x.lDiaAt!=null&&x.lDiaAt<x.lDiaNec);
+  const pior=fora.slice().sort((a,b)=>(b.meta-b.proj)-(a.meta-a.proj))[0];
+  return `<div class="card wide t"><div class="ch" style="padding:15px 16px 8px"><h3>Campanhas da ${esc(eN)} · meta, LPV e leads</h3><span class="m">clique numa campanha para abrir o detalhe dela</span></div>
+    <div style="padding:0 16px">${mtRes(`${n(L.length)} campanha${L.length>1?'s':''}: <b>${n(dentro.length)} dentro da meta</b>${fora.length?`, <b>${n(fora.length)} em atenção ou fora</b>`:''}.${pior?` A que mais falta é <b>${esc(pior.nome)}</b> (projeção ${mo(pior.proj)} para ${mo(pior.meta)}).`:''}${falt.length?` Recebem menos leads por dia do que precisam: ${esc(falt.slice(0,4).map(x=>x.nome).join(', '))}${falt.length>4?'…':''}.`:' Todas recebem os leads por dia de que precisam.'} A meta de cada campanha, sem valor salvo, é a parte dela no faturamento recente da empresa.`)}</div>
+    <div class="tw"><table class="xl mt-tb"><thead><tr><th class="lft">Campanha</th><th>Meta</th><th>Realizado</th><th>Projeção</th><th>Situação</th><th>LPV</th><th>Leads p/ meta</th><th>Leads até agora</th><th>Leads/dia precisa × faz</th><th>CPL</th><th>Investido</th></tr></thead>
+    <tbody>${L.map(x=>`<tr class="mt-r" data-mtgc="${esc(x.k)}"><td class="lft"><b>${esc(x.nome)}</b>${x.sug?' <span class="m" title="meta sugerida">sug.</span>':''}</td>
+      <td>${moS(x.meta)}</td><td><b>${moS(x.c.fat)}</b></td><td>${moS(x.proj)}</td><td>${mtStChip(x.st,x.pm)}</td><td>${x.lpv==null?'—':dd1(x.lpv)}</td>
+      <td>${x.lNecMes==null?'—':n(Math.ceil(x.lNecMes))}</td><td>${n(x.c.leads)}</td>
+      <td class="${x.lDiaNec&&x.lDiaAt!=null&&x.lDiaAt<x.lDiaNec?'mt-rd':''}">${x.falta&&x.lDiaNec!=null?dd1(x.lDiaNec):'—'} × ${x.lDiaAt==null?'—':dd1(x.lDiaAt)}</td>
+      <td>${x.cplAt?mc2(x.cplAt):'—'}</td><td>${x.c.inv?mc(x.c.inv):'—'}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vMetas(){
   if(!FB.rows.length&&!FB.p&&MT.nivel==='cons')setTimeout(()=>fbLoad(),0);
   if(!FB.rows.length&&!FB.p)setTimeout(()=>fbLoad(),0);   /* consultores entram nos alertas quando carregar */
   const D=mtDados(),P=D.P,adm=admOk();
-  const niv=MT.nivel,lista=niv==='emp'?D.emps:niv==='camp'?D.camps:niv==='cons'?(D.cons||[]):null;
+  const niv=MT.nivel,lista=niv==='emp'?D.emps:niv==='camp'?D.campsTop:niv==='cons'?(D.cons||[]):null;
   let o=D.geral;
-  if(lista){o=lista.find(x=>x.k===MT.sel[niv])||lista[0]||D.geral}
+  if(lista){o=lista.find(x=>x.k===MT.sel[niv])||(niv==='camp'&&D.camps.find(x=>x.k===MT.sel.camp))||lista[0]||D.geral}
   const H=[];
+  const cs=mtCampsDe(D,o),INV=mtInv(o,cs),G=mtDiag(o,D.Pp),A=mtAlav(o);
   H.push(`<div class="mt-bar"><div class="chips" role="tablist" aria-label="Nível">${MT_NIV.map(([k,l])=>`<button data-mtn="${k}" aria-pressed="${niv===k}">${l}</button>`).join('')}</div>
     <span class="m">${esc(empNome())}${fCamp?' · '+esc(nomeCamp(fCamp)):''} · ${dc(d1)} a ${dc(d2)}${D.pf!==1?` · meta proporcional a ${n(P.tc)} dias`:''}</span>
     <div class="mt-dl"><span class="m" style="align-self:center">Baixar relatório:</span><button id="mtWord"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M8.5 12l1.5 5 2-4 2 4 1.5-5"/></svg>Word</button>
@@ -8268,9 +8444,11 @@ function vMetas(){
       <div><span>Ritmo atual</span><b class="num ${porDU&&P.fu&&o.c.fat/P.fu<porDU?'mt-rd':''}">${P.fu?mo(o.c.fat/P.fu):'—'}</b><small>por dia útil${porDU?' · precisa de '+mo(porDU):''}</small></div></div></div>
     <div class="mt-prog"><i style="width:${Math.min(100,pctReal*100).toFixed(1)}%"></i>${P.aberto?`<em style="left:${(pctTempo*100).toFixed(1)}%"><span>hoje deveria estar em ${dd1(pctTempo*100).replace(/,0$/,'')}%</span></em>`:''}</div>
     <p class="mt-nt">${dd1(pctReal*100).replace(/,0$/,'')}% da meta realizados${P.aberto?` com ${dd1(pctTempo*100).replace(/,0$/,'')}% dos dias úteis do período`:''}. Dentro = projeção ≥ 100% da meta · Atenção = 90% a 100% · Fora = abaixo de 90%.</p></div>`);
+  {const RS=mtResumo(o,D,G,A,INV,cs);if(RS.length)H.push(`<div class="card wide mt-rs"><div class="mt-st2">Resumo em 30 segundos · ${esc(o.nome)}</div><ul class="mt-rsl">${RS.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul></div>`)}
   /* ── 2. planejamento reverso (LPV) ── */
   const pass=(rot,v,sub,cls)=>`<div class="mt-p ${cls||''}"><span>${rot}</span><b class="num">${v}</b><small>${sub||''}</small></div>`;
   H.push(`<div class="card wide"><div class="mt-st2">Planejamento reverso · quantos leads são precisos</div>
+    ${mtRes(mtResPlan(o,INV))}
     ${o.lpv==null||o.fpv==null?'<p class="info">Ainda não há vendas suficientes (neste período e no anterior) para calcular o LPV e o faturamento por venda.</p>':`
     <div class="mt-flow">
       ${pass('Meta',mo(o.meta),o.tipo==='cons'?'líquido do consultor':'faturamento','or')}<i>÷</i>
@@ -8284,10 +8462,15 @@ function vMetas(){
       ${pass('Leads por dia',o.lDiaNec!=null&&o.falta?dd1(o.lDiaNec)+' necessários':'—',o.lDiaAt!=null?`hoje: ${dd1(o.lDiaAt)} por dia${o.lDiaNec&&o.lDiaAt?` (${o.lDiaAt>=o.lDiaNec?'no ritmo':'faltam '+dd1(o.lDiaNec-o.lDiaAt)+'/dia'})`:''}`:'',o.lDiaNec&&o.lDiaAt!=null&&o.lDiaAt<o.lDiaNec?'rd':o.falta?'gn':'')}</div>
     ${o.tmv!=null&&o.tmv>=1&&P.aberto&&o.falta?`<p class="mt-nt">Tempo médio do lead até a venda: <b>${dd1(o.tmv)} dias</b>. ${P.rc<=o.tmv?`Faltam ${n(P.rc)} dias corridos — lead novo tende a fechar só no período seguinte; o que falta agora depende mais da <b>carteira já trabalhada</b> (conversão e ticket) do que de leads novos.`:`Leads que entrarem nos últimos ~${Math.round(o.tmv)} dias tendem a fechar no período seguinte: concentre o reforço de leads nos próximos ${n(Math.max(1,Math.round(P.rc-o.tmv)))} dias.`}</p>`:''}
     <p class="mt-nt">LPV e faturamento por venda de referência = este período + o anterior somados (${n(o.c.leads+o.p.leads)} leads, ${n(o.c.nv+o.p.nv)} vendas). Fórmula: faturamento = leads ÷ LPV × faturamento por venda.</p>`}</div>`);
+  /* ── 2b. investimento em mídia e campanhas da empresa (11/12/2026) ── */
+  if(INV)H.push(mtInvCard(o,INV,cs));
+  if(o.tipo!=='cons'&&!(o.tipo==='geral'&&fCamp)){const eN=o.tipo==='emp'?o.k:o.tipo==='camp'?o.emp:fE!=='TODAS'?fE:null;
+    H.push(mtInvTab(o,cs,eN?`Investimento nas campanhas da ${eN} · onde pôr e onde tirar`:'Investimento por campanha · onde pôr e onde tirar'))}
+  if((o.tipo==='emp'||(o.tipo==='geral'&&fE!=='TODAS'&&!fCamp))&&cs.length)H.push(mtCampTab(o,cs));
   /* ── 3. diagnóstico ── */
-  const G=mtDiag(o,D.Pp);
   if(G){const mx=Math.max(...G.D.map(x=>Math.abs(Math.log(x.r))),0.05);
     H.push(`<div class="card"><div class="mt-st2">O que mudou contra o período anterior</div>
+      ${mtRes(`O faturamento por dia útil ${G.fdA&&G.fdB?(G.fdB>=G.fdA?'<b>subiu</b> '+mtPct(G.fdB/G.fdA-1):'<b>caiu</b> '+mtPct(1-G.fdB/G.fdA)):'mudou'} contra o período anterior. Ele depende de três coisas: quantos leads entram, quantos viram venda e quanto vale cada venda. ${G.pior&&G.pior.r<0.97?`A que mais pesou para baixo foi <b>${G.pior.n.toLowerCase()}</b> — é por ela que a correção começa.`:'Nenhuma das três caiu de forma relevante.'} Verde = melhorou · vermelho = piorou.`)}
       <p class="mt-sub">Faturamento por dia útil: ${G.fdA!=null?mo(G.fdA):'—'} → <b>${G.fdB!=null?mo(G.fdB):'—'}</b>${G.fdA&&G.fdB?` <span class="mt-d ${G.fdB>=G.fdA?'g':'r'}">${G.fdB>=G.fdA?'↑':'↓'} ${dd1(Math.abs(G.fdB/G.fdA-1)*100)}%</span>`:''}</p>
       ${G.D.map(x=>{const v=x.r-1,bom=v>=0,w=Math.abs(Math.log(x.r))/mx*50;
         return `<div class="mt-dr${G.pior===x&&x.r<0.97?' pior':''}"><div class="mt-drn"><b>${x.n}</b><small>${x.f(x.a)} → ${x.f(x.b)}</small></div>
@@ -8295,11 +8478,10 @@ function vMetas(){
           <span class="mt-d ${bom?'g':'r'}">${bom?'+':'−'}${dd1(Math.abs(v)*100)}%</span></div>`}).join('')}
       <p class="mt-nt">${G.pior&&G.pior.r<0.97?`<b>O que mais puxou para baixo: ${G.pior.n.toLowerCase()}</b> (${dd1((1-G.pior.r)*100)}% pior que no período anterior).`:'Nenhum dos três caiu de forma relevante (mais de 3%).'} Conversão = vendas ÷ leads; menos leads por venda é melhor.</p></div>`)}
   /* ── 4. como recuperar ── */
-  const A=mtAlav(o);
   H.push(`<div class="card"><div class="mt-st2">${A?'Como recuperar · o que falta na projeção':'Situação da meta'}</div>
-    ${A?`<p class="mt-sub">A projeção fecha em <b>${mo(o.proj)}</b>: faltam <b>${mo(A.gap)}</b> (${dd1((A.f-1)*100)}% a mais). Qualquer uma destas resolve sozinha:</p>
+    ${A?`${mtRes(`No ritmo de hoje faltam ${mo(A.gap)} para a meta. Cada caminho abaixo fecha essa diferença <b>sozinho</b>; na prática o mais fácil é melhorar um pouco de cada (+${mtPct(A.g-1)} em leads, conversão e ticket).${INV&&INV.cpl?` Comprar os leads a mais custaria cerca de <b>${mc(A.extraL*INV.cpl)}</b> em mídia; melhorar a conversão não custa mídia.`:''}`)}<p class="mt-sub">A projeção fecha em <b>${mo(o.proj)}</b>: faltam <b>${mo(A.gap)}</b> (${dd1((A.f-1)*100)}% a mais). Qualquer uma destas resolve sozinha:</p>
       <div class="mt-lv">
-        <div><span>1 · Mais leads</span><b class="num">+${n(Math.ceil(A.extraL))} leads</b><small>${A.extraDia!=null?`+${dd1(A.extraDia)} por dia até o fim`:''} mantendo conversão e ticket</small></div>
+        <div><span>1 · Mais leads</span><b class="num">+${n(Math.ceil(A.extraL))} leads</b><small>${A.extraDia!=null?`+${dd1(A.extraDia)} por dia até o fim`:''} mantendo conversão e ticket${INV&&INV.cpl?` · ≈ ${mc(A.extraL*INV.cpl)} em mídia`:''}</small></div>
         <div><span>2 · Converter melhor</span><b class="num">LPV ${dd1(A.lpv)} → ${dd1(A.lpvAlvo)}</b><small>conversão ${pctN(A.conv)} → ${pctN(A.convAlvo)} com os mesmos leads</small></div>
         <div><span>3 · Ticket maior</span><b class="num">${mo(A.fpv)} → ${mo(A.fpvAlvo)}</b><small>faturamento por venda, mesmas vendas</small></div>
         <div class="cb"><span>4 · Combinado (o mais realista)</span><b class="num">+${dd1((A.g-1)*100)}% em cada</b><small>${dd1(A.combo.lDia)} leads/dia · LPV ${dd1(A.combo.lpv)} · ${mo(A.combo.fpv)} por venda</small></div></div>`
@@ -8311,7 +8493,9 @@ function vMetas(){
   const W=mtSemanas(o),wMx=Math.max(1,...W.map(w=>Math.max(w.fat,w.meta)));
   const fech=W.filter(w=>!w.parcial),ult=fech[fech.length-1],ant4=fech.slice(-5,-1),med4=ant4.length?ant4.reduce((q,w)=>q+w.fat,0)/ant4.length:null;
   const caiu=ult&&med4&&ult.fat<med4*0.85;
+  const bat=fech.filter(w=>w.meta&&w.fat>=w.meta).length;
   H.push(`<div class="card wide"><div class="mt-st2">Faturamento por semana × meta</div>
+    ${mtRes(`Cada barra é o que entrou na semana; a linha tracejada é quanto a semana precisava faturar para a meta. Das ${n(fech.length)} semanas fechadas, <b>${n(bat)} bateram</b> a meta semanal.${caiu?' A última semana caiu forte — veja "O que mudou" para saber se foi lead, conversão ou ticket.':''}`)}
     ${caiu?`<div class="mt-al r"><b>Queda:</b> a semana ${brd(ult.a)}–${brd(ult.b)} faturou ${mo(ult.fat)}, ${dd1((1-ult.fat/med4)*100)}% abaixo da média das 4 anteriores (${mo(med4)}). Veja o diagnóstico acima para saber se foi volume de leads, conversão ou ticket.</div>`
       :ult&&med4?`<div class="mt-al g">Última semana fechada (${brd(ult.a)}–${brd(ult.b)}): ${mo(ult.fat)} · ${ult.fat>=med4?'acima':'perto'} da média das 4 anteriores (${mo(med4)}).</div>`:''}
     <div class="mt-wk">${W.map(w=>`<div class="mt-wc${w.parcial?' pc':''}"><em class="num">${moS(w.fat)}</em>
@@ -8327,6 +8511,7 @@ function vMetas(){
       ...(B.mes&&B.mes.lpv<o.lpv?[['Como o melhor mês recente',B.mes.lpv,o.fpv,B.mes.nome,'bm']]:[]),
       ...(B.tk&&B.tk.fpv>o.fpv?[['Ticket dos 25% melhores',o.lpv,B.tk.fpv,B.tk.nomes.slice(0,3).join(', '),'bm']]:[])];
     H.push(`<div class="card wide t"><div class="ch" style="padding:15px 16px 8px"><h3>Melhores performances como meta de eficiência</h3><span class="m">quantos leads a meta pede se o time converter como os melhores</span></div>
+      <div style="padding:0 16px">${mtRes(`Mostra quanto a mesma meta ficaria mais fácil se todos convertessem como quem já converte melhor (consultores, campanha ou mês). Menos leads para a mesma meta = <b>menos verba de mídia</b>${INV&&INV.cpl&&cen.length>1?`: no melhor cenário, ${n(Math.round(Math.max(0,...cen.slice(1).map(z=>o.meta/o.fpv*o.lpv-o.meta/z[2]*z[1]))))} leads a menos ≈ ${mc(Math.max(0,...cen.slice(1).map(z=>o.meta/o.fpv*o.lpv-o.meta/z[2]*z[1]))*INV.cpl)}`:''}. Use como meta de eficiência para a equipe.`)}</div>
       <div class="tw"><table class="xl mt-tb"><thead><tr><th class="lft">Cenário</th><th>LPV</th><th>Conversão</th><th>Fat./venda</th><th>Leads para a meta</th><th>Custo de mídia por venda</th><th>Com os leads projetados, fecha em</th></tr></thead>
       <tbody>${cen.map(([nm,lpv,fpv,de,cl])=>{const lm=o.meta/fpv*lpv,fecha=Lp/lpv*fpv;
         return `<tr class="${cl}"><td class="lft"><b>${esc(nm)}</b><div class="kp-h">${esc(de)}</div></td><td><b>${dd1(lpv)}</b></td><td>${pctN(1/lpv)}</td><td>${mo(fpv)}</td>
@@ -8337,6 +8522,7 @@ function vMetas(){
     const consN=Math.max(1,(D.cons||[]).filter(x=>x.c.nv||x.p.nv).length||1);
     const rows=[1,2,3,4,5,6,8,10];
     H.push(`<div class="card wide mt-sim" data-meta="${o.meta||0}"><div class="mt-st2">Simulador de desempenho comercial</div>
+      ${mtRes('Para testar cenários antes de decidir: mexa na conversão, no ticket ou no custo por lead e veja na hora quantas vendas, quantos leads e quanto investimento a meta pede. Começa com os números reais deste recorte.')}
       <div class="mt-si">
         <label class="cf mt-sl"><span>Taxa de conversão <b id="msConvV">${dd1(100/o.lpv)}%</b></span><input type="range" id="msConv" min="0.5" max="15" step="0.1" value="${(100/o.lpv).toFixed(1)}">
           <small><span>0,5%</span>${D.bench.cons?`<span>top 25%: ${dd1(100/D.bench.cons.lpv)}%</span>`:''}<span>15%</span></small></label>
@@ -8354,15 +8540,16 @@ function vMetas(){
         <tbody id="msTab" data-rows="${rows.join(',')}"></tbody></table></div>
       <p class="info" style="margin:6px 0 0">Começa com os números reais do recorte (conversão e CPL de referência). Mexa na conversão para ver quanto cada ponto vale. LPV = 100 ÷ conversão.</p></div>`)}
   /* ── 6. tabela do nível ── */
-  const tab=niv==='geral'?D.emps:lista;
+  const tab=niv==='geral'?(fE!=='TODAS'||fCamp?null:D.emps):lista;
   if(tab&&tab.length){
     const L=tab.slice(0,niv==='camp'?30:60);
     H.push(`<div class="card wide t"><div class="ch" style="padding:15px 16px 8px"><h3>${niv==='geral'||niv==='emp'?'Empresas':niv==='camp'?'Campanhas':'Consultores'} · meta, LPV e leads necessários</h3>
         <span class="m">${niv==='geral'?'clique para abrir a empresa':'clique numa linha para ver o detalhe acima'}</span></div>
+      <div style="padding:0 16px">${mtRes(`Uma linha por ${niv==='camp'?'campanha':niv==='cons'?'consultor':'empresa'}. Compare as duas últimas colunas: <b>quantos leads por dia precisa × quantos recebe</b>; em vermelho = recebe menos do que precisa. LPV menor = converte melhor.`)}</div>
       <div class="tw"><table class="xl mt-tb"><thead><tr><th class="lft">${niv==='camp'?'Campanha':niv==='cons'?'Consultor':'Empresa'}</th><th>Meta</th><th>Realizado</th><th>Projeção</th><th>Situação</th>
         <th>LPV</th><th>Fat./venda</th><th>Leads necessários</th><th>Leads até agora</th><th>Leads/dia: precisa × faz</th></tr></thead>
         <tbody>${L.map(x=>`<tr class="mt-r${x===o&&niv!=='geral'?' on':''}" ${niv==='geral'?`data-mtgo="${esc(x.k)}"`:`data-mts="${esc(x.k)}"`}>
-          <td class="lft"><b>${esc(x.nome)}</b>${x.emp&&niv==='camp'?` <span class="m">${esc(x.emp)}</span>`:''}${x.sug?' <span class="m" title="meta sugerida">sug.</span>':''}</td>
+          <td class="lft"><b>${esc(x.nome)}</b>${x.emp&&niv==='camp'&&x.nome.toUpperCase().indexOf(x.emp)<0?` <span class="m">${esc(x.emp)}</span>`:''}${x.sug?' <span class="m" title="meta sugerida">sug.</span>':''}</td>
           <td>${moS(x.meta)}</td><td><b>${moS(x.c.fat)}</b></td><td>${moS(x.proj)}</td><td>${mtStChip(x.st,x.pm)}</td>
           <td>${x.lpv==null?'—':dd1(x.lpv)}</td><td>${x.fpv==null?'—':moS(x.fpv)}</td><td>${x.lNecMes==null?'—':n(Math.ceil(x.lNecMes))}</td><td>${n(x.c.leads)}</td>
           <td class="${x.lDiaNec&&x.lDiaAt!=null&&x.lDiaAt<x.lDiaNec?'mt-rd':''}">${x.falta&&x.lDiaNec!=null?dd1(x.lDiaNec):'—'} × ${x.lDiaAt==null?'—':dd1(x.lDiaAt)}</td></tr>`).join('')}</tbody></table></div>
@@ -8370,7 +8557,7 @@ function vMetas(){
   /* ── 7. onde agir primeiro ── */
   const AL=[];
   D.emps.filter(x=>x.st==='fora'||x.st==='at').forEach(x=>AL.push([x.st==='fora'?'r':'y',`${x.nome}: projeção de ${mo(x.proj)} para meta de ${mo(x.meta)} (${dd1(x.pm*100)}%). ${x.lDiaNec&&x.lDiaAt!=null?`Precisa de ${dd1(x.lDiaNec)} leads/dia e está em ${dd1(x.lDiaAt)}.`:''}`]));
-  D.camps.filter(x=>x.p.fat>0&&D.Pp&&P.fu).map(x=>({x,d:(x.c.fat/P.fu)/(x.p.fat/(D.Pp.tu||1))-1})).filter(y=>y.d<-0.2&&y.x.p.fat>5000)
+  D.campsTop.filter(x=>x.p.fat>0&&D.Pp&&P.fu).map(x=>({x,d:(x.c.fat/P.fu)/(x.p.fat/(D.Pp.tu||1))-1})).filter(y=>y.d<-0.2&&y.x.p.fat>5000)
     .sort((a,b)=>a.d-b.d).slice(0,4).forEach(({x,d})=>AL.push(['y',`${x.nome} (${x.emp}): faturamento por dia útil ${dd1(-d*100)}% abaixo do período anterior.`]));
   (D.cons||[]).filter(x=>x.st==='fora'&&x.meta).sort((a,b)=>a.pm-b.pm).slice(0,4).forEach(x=>AL.push(['y',`${x.nome}: ${dd1(x.pm*100)}% da meta na projeção${x.lDiaNec!=null&&x.falta?` — precisa de ${dd1(x.lDiaNec)} leads/dia (recebe ${dd1(x.lDiaAt||0)})`:''}.`]));
   if(AL.length)H.push(`<div class="card wide"><div class="mt-st2">Onde agir primeiro</div><ul class="mt-ul">${AL.slice(0,10).map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul></div>`);
@@ -8382,7 +8569,7 @@ function vMetas(){
       <div class="mt-cg"><label class="cf"><span>Meta geral do comercial</span><input data-mtc="geral" inputmode="numeric" value="${C.salvo?C.geral:''}" placeholder="500000"></label>
         ${D.emps.map(x=>`<label class="cf"><span>Empresa ${esc(x.k)}</span><input data-mtc="emp|${esc(x.k)}" inputmode="numeric" value="${+C.emp[x.k]>0?C.emp[x.k]:''}" placeholder="${Math.round(x.meta/D.pf)}"></label>`).join('')}</div>
       ${consL.length?`<div class="mt-st2" style="margin-top:14px">Consultores</div><div class="mt-cg">${consL.map(x=>`<label class="cf"><span>${esc(x.nome)}</span><input data-mtc="cons|${esc(x.k)}" inputmode="numeric" value="${+C.cons[x.k]>0?C.cons[x.k]:''}" placeholder="${Math.round(x.meta/D.pf)}"></label>`).join('')}</div>`:''}
-      ${D.camps.length?`<div class="mt-st2" style="margin-top:14px">Campanhas (opcional)</div><div class="mt-cg">${D.camps.slice(0,24).map(x=>`<label class="cf"><span>${esc(x.nome)} · ${esc(x.emp)}</span><input data-mtc="camp|${esc(x.k)}" inputmode="numeric" value="${+C.camp[x.k]>0?C.camp[x.k]:''}" placeholder="${Math.round(x.meta/D.pf)}"></label>`).join('')}</div>`:''}
+      ${D.campsTop.length?`<div class="mt-st2" style="margin-top:14px">Campanhas (opcional)</div><div class="mt-cg">${D.campsTop.slice(0,40).map(x=>`<label class="cf"><span>${esc(x.nome)} · ${esc(x.emp)}</span><input data-mtc="camp|${esc(x.k)}" inputmode="numeric" value="${+C.camp[x.k]>0?C.camp[x.k]:''}" placeholder="${Math.round(x.meta/D.pf)}"></label>`).join('')}</div>`:''}
       <button class="btn pri" id="mtSalva">Salvar metas</button></details>`)}
   H.push(`<p class="leg mt-w">Faturamento = parcelas do período pela data escolhida no topo (${fBase==='lead'?'entrada do lead':'data da venda'}), status ${fSt==='TODOS'?'todos':esc(fSt)}. Consultores: líquido do Relatório Financeiro pela Data Confirmação e leads atribuídos (coluna VENDEDOR), como no Feedback. Projeção = realizado ÷ dias úteis passados × dias úteis do período.</p>`);
   return `<div class="mtv">${H.join('')}</div>`}
@@ -8429,12 +8616,15 @@ function bindDu(){const m=(d2||iso(hoje)).slice(0,7);
    melhores performances, empresas/campanhas/consultores, onde agir e semanas. Word é gerado aqui mesmo (zip + XML, sem biblioteca);
    PDF abre a impressão do navegador num layout de documento A4. */
 function mtDoc(){
-  const D=mtDados(),P=D.P,niv=MT.nivel,lista=niv==='emp'?D.emps:niv==='camp'?D.camps:niv==='cons'?(D.cons||[]):null;
+  const D=mtDados(),P=D.P,niv=MT.nivel,lista=niv==='emp'?D.emps:niv==='camp'?D.campsTop:niv==='cons'?(D.cons||[]):null;
   let o=D.geral;if(lista)o=lista.find(x=>x.k===MT.sel[niv])||lista[0]||D.geral;
   const B=[],st=x=>(MT_ST[x.st]||MT_ST.sem)[0]+(x.pm!=null&&x.st!=='sem'&&x.st!=='cedo'?' ('+dd1(x.pm*100)+'%)':'');
   const ag=new Date();
   B.push({t:'title',x:'Relatório de metas · '+o.nome});
   B.push({t:'sub',x:`Período ${dc(d1)} a ${dc(d2)} · ${empNome()}${fCamp?' · '+nomeCamp(fCamp):''} · gerado em ${brd(iso(ag))}/${ag.getFullYear()} às ${String(ag.getHours()).padStart(2,'0')}:${String(ag.getMinutes()).padStart(2,'0')}`});
+  const tx=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  const cs=mtCampsDe(D,o),INV=mtInv(o,cs);
+  {const RS=mtResumo(o,D,mtDiag(o,D.Pp),mtAlav(o),INV,cs);if(RS.length){B.push({t:'h',x:'Resumo em 30 segundos'});B.push({t:'ul',r:RS.map(([,t])=>tx(t))})}}
   B.push({t:'h',x:'1. Meta do período'});
   const porDU=P.ru&&o.falta?o.falta/P.ru:null;
   B.push({t:'kv',r:[['Meta',mo(o.meta)+(o.sug?' (sugerida)':'')],['Realizado',`${mo(o.c.fat)} · ${o.meta?dd1(o.c.fat/o.meta*100)+'% da meta':''}`],
@@ -8442,13 +8632,28 @@ function mtDoc(){
     ['Ritmo atual',P.fu?mo(o.c.fat/P.fu)+' por dia útil':'—'],['Ritmo necessário',porDU?mo(porDU)+' por dia útil':'—'],
     ['Dias úteis',`${n(P.fu)} de ${n(P.tu)}${P.aberto?' (faltam '+n(P.ru)+')':' · período fechado'}`]]});
   B.push({t:'h',x:'2. Planejamento reverso (LPV)'});
-  if(o.lpv&&o.fpv){B.push({t:'p',x:`Faturamento = leads ÷ LPV × faturamento por venda. Para ${mo(o.meta)}: ${mo(o.meta)} ÷ ${mo(o.fpv)} por venda = ${n(Math.ceil(o.vNecMes))} vendas; × LPV ${dd1(o.lpv)} = ${n(Math.ceil(o.lNecMes))} leads no período.`});
+  if(o.lpv&&o.fpv){B.push({t:'p',x:tx(mtResPlan(o,INV)).replace(/ \(o número em (verde|vermelho)\)/,'')});B.push({t:'p',x:`Faturamento = leads ÷ LPV × faturamento por venda. Para ${mo(o.meta)}: ${mo(o.meta)} ÷ ${mo(o.fpv)} por venda = ${n(Math.ceil(o.vNecMes))} vendas; × LPV ${dd1(o.lpv)} = ${n(Math.ceil(o.lNecMes))} leads no período.`});
     B.push({t:'kv',r:[['Faturamento por venda',mo(o.fpv)],['LPV (leads por venda)',`${dd1(o.lpv)} · conversão ${pctN(1/o.lpv)}`],['Vendas necessárias no período',n(Math.ceil(o.vNecMes))],
       ['Leads necessários no período',n(Math.ceil(o.lNecMes))],['Já entraram',`${n(o.c.leads)} leads · ${n(o.c.nv)} vendas`],
       ['Ainda faltam',o.falta?`${n(Math.ceil(o.lRest))} leads ≈ ${n(Math.ceil(o.vRest))} vendas`:'—'],
       ['Leads por dia',`${o.lDiaNec!=null&&o.falta?dd1(o.lDiaNec)+' necessários · ':''}${o.lDiaAt!=null?dd1(o.lDiaAt)+' hoje':''}`],
       ['Tempo médio até a venda',o.tmv!=null?dd1(o.tmv)+' dias':'—']]})}
   else B.push({t:'p',x:'Sem vendas suficientes (neste período e no anterior) para calcular o LPV.'});
+  if(INV){const T=mtInvTxt(o,INV);B.push({t:'h',x:'Investimento em mídia · aumentar ou reduzir?'});B.push({t:'p',x:tx(T.t+'. '+T.x)});
+    const sr=Object.entries(INV.src).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    B.push({t:'kv',r:[['Investido no período',`${mc(INV.inv)} · ${mc(INV.invDia)} por dia`],[P.aberto?'Projeção no ritmo atual':'Total do período',mc(INV.invProj)],
+      ...(INV.invNec!=null?[['Precisa até o fim',`${mc(INV.invNec)} · ${mc(INV.diaNec)} por dia`]]:[]),['Para a meta inteira',INV.invNecMes!=null?mc(INV.invNecMes):'—'],
+      ['Custo por lead (CPL)',INV.cpl?`${mc2(INV.cpl)} (${INV.cplDe})`:'—'],['Custo por venda (CAC)',INV.cac?mc(INV.cac):'—'],['ROAS',INV.roas?xN(INV.roas):'—'],
+      ['%ICR (custo ÷ faturamento)',mtPct(INV.icr)],['Faturamento após mídia',mo(INV.margem)],...(sr.length?[['Por origem',sr.map(([k,v])=>`${SRCLAB[k]||k} ${mc(v)}`).join(' · ')]]:[])]});
+    const Lc=cs.filter(x=>(x.c.inv||0)>0||(x.p.inv||0)>0).sort((a,b)=>(b.c.inv||0)-(a.c.inv||0)),cm=mtCacMed(cs);
+    if(Lc.length){B.push({t:'h',x:'Investimento por campanha · onde pôr e onde tirar'});
+      B.push({t:'tab',h:['Campanha','Investido','Leads','CPL','Vendas','Custo/venda','Faturamento','ROAS','%ICR','Decisão'],
+        r:Lc.slice(0,25).map(x=>{const d=mtDec(x,cm);return [x.nome+(o.tipo==='geral'&&fE==='TODAS'&&x.nome.toUpperCase().indexOf(x.emp)<0?' ('+x.emp+')':''),x.c.inv?mc(x.c.inv):'—',n(x.c.leads),x.cplAt?mc2(x.cplAt):'—',n(x.c.nv),x.cac?mc(x.cac):'—',moS(x.c.fat),x.roas?xN(x.roas):'—',mtPct(x.icr),d.t]})});
+      const F=mtFx();B.push({t:'p',x:`Decisão pelo %ICR deste período + o anterior: Aumentar até ${mtPct(F.bom)} · Manter até ${mtPct(F.ok)} · Reduzir acima disso ou quando gastou sem vender. Menos de 3 vendas = pouco dado.`})}}
+  if(o.tipo==='emp'||(o.tipo==='geral'&&fE!=='TODAS'&&!fCamp)){const eN=o.tipo==='emp'?o.k:fE,Lc=cs.slice().sort((a,b)=>b.meta-a.meta);
+    if(Lc.length){B.push({t:'h',x:'Campanhas da '+eN});
+      B.push({t:'tab',h:['Campanha','Meta','Realizado','Projeção','Situação','LPV','Leads p/ meta','Leads até agora','Leads/dia precisa × faz'],
+        r:Lc.map(x=>[x.nome,moS(x.meta),moS(x.c.fat),moS(x.proj),(MT_ST[x.st]||MT_ST.sem)[0]+(x.pm!=null&&x.st!=='sem'&&x.st!=='cedo'?' '+Math.round(x.pm*100)+'%':''),x.lpv==null?'—':dd1(x.lpv),x.lNecMes==null?'—':n(Math.ceil(x.lNecMes)),n(x.c.leads),x.falta&&x.lDiaNec!=null?dd1(x.lDiaNec)+' × '+(x.lDiaAt==null?'—':dd1(x.lDiaAt)):'—'])})}}
   const G=mtDiag(o,D.Pp);
   if(G){B.push({t:'h',x:'3. O que mudou contra o período anterior'});
     B.push({t:'tab',h:['Indicador','Anterior','Atual','Variação'],r:[['Faturamento por dia útil',G.fdA!=null?mo(G.fdA):'—',G.fdB!=null?mo(G.fdB):'—',G.fdA&&G.fdB?(G.fdB>=G.fdA?'+':'−')+dd1(Math.abs(G.fdB/G.fdA-1)*100)+'%':'—'],
@@ -8473,7 +8678,7 @@ function mtDoc(){
     x.lpv==null?'—':dd1(x.lpv),x.lNecMes==null?'—':n(Math.ceil(x.lNecMes)),n(x.c.leads),x.falta&&x.lDiaNec!=null?dd1(x.lDiaNec)+' × '+(x.lDiaAt==null?'—':dd1(x.lDiaAt)):'—'];
   const cab=['Nome','Meta','Realizado','Projeção','Situação','LPV','Leads p/ meta','Leads até agora','Leads/dia precisa × faz'];
   if(D.emps.length){B.push({t:'h',x:'Empresas'});B.push({t:'tab',h:cab,r:D.emps.map(linha)})}
-  if(D.camps.length){B.push({t:'h',x:'Campanhas'});B.push({t:'tab',h:cab,r:D.camps.slice(0,20).map(linha)})}
+  if(D.campsTop.length){B.push({t:'h',x:'Campanhas'});B.push({t:'tab',h:cab,r:D.campsTop.slice(0,20).map(linha)})}
   if(D.cons&&D.cons.length){B.push({t:'h',x:'Consultores'});B.push({t:'tab',h:cab,r:D.cons.map(linha)})}
   const W=mtSemanas(o);B.push({t:'h',x:'Faturamento por semana'});
   B.push({t:'tab',h:['Semana','Faturamento','Meta da semana','Situação'],r:W.filter(w=>w.fat||w.meta).map(w=>[`${brd(w.a)} a ${brd(w.b)}${w.parcial?' (em curso)':''}`,mo(w.fat),w.meta?mo(w.meta):'—',w.parcial?'em curso':w.meta?(w.fat>=w.meta?'acima':Math.round(w.fat/w.meta*100)+'% da meta'):'—'])});
@@ -8572,6 +8777,7 @@ function bindMetas(){bindDu();
   document.querySelectorAll('[data-mtn]').forEach(b=>b.onclick=()=>{MT.nivel=b.dataset.mtn;salva();if(MT.nivel==='cons'&&!FB.rows.length)fbLoad();render()});
   document.querySelectorAll('[data-mts]').forEach(r=>r.onclick=()=>{MT.sel[MT.nivel]=r.dataset.mts;salva();render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'})});
   document.querySelectorAll('[data-mtgo]').forEach(r=>r.onclick=()=>{MT.nivel='emp';MT.sel.emp=r.dataset.mtgo;salva();render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'})});
+  document.querySelectorAll('[data-mtgc]').forEach(r=>r.onclick=()=>{MT.nivel='camp';MT.sel.camp=r.dataset.mtgc;salva();render();window.scrollTo({top:0,behavior:RM?'auto':'smooth'})});
   const s=document.getElementById('mtSalva');if(s)s.onclick=()=>{
     const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(!v)return 0;v=v.indexOf(',')>=0?v.replace(/\./g,'').replace(',','.'):v.replace(/\.(?=\d{3}(\D|$))/g,'');return +v||0};
     const C={geral:0,emp:{},camp:{},cons:{}};
