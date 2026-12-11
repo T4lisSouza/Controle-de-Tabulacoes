@@ -1073,6 +1073,46 @@ body.tv.side{padding-left:0}
 .ec-mt.g .ec-mt-b i{background:var(--green)}.ec-mt.y .ec-mt-b i{background:var(--gold)}.ec-mt.r .ec-mt-b i{background:var(--rose)}
 .ec-mt-b em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink2)}
 .hero-mt{display:inline-flex;margin-left:8px;vertical-align:1px}
+/* ── metas: dias úteis e relatório (11/12/2026) ── */
+.mt-bar .mt-dl{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.mt-dl button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:11px;padding:8px 13px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.mt-dl button:hover{border-color:var(--accent)}.mt-dl button.pri{background:linear-gradient(135deg,var(--gold),var(--orange));color:#1A120A;border:0}
+.mt-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.du-w{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.du-cal{flex:0 1 330px;min-width:250px}
+.du-h,.du-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.du-h span{font-size:10.5px;font-weight:700;color:var(--ink3);text-align:center;text-transform:uppercase;padding-bottom:3px}
+.du-d{position:relative;appearance:none;border:1px solid var(--line2);background:var(--card2);color:var(--ink3);font:inherit;font-size:13px;font-weight:600;border-radius:9px;aspect-ratio:1;min-height:34px;cursor:pointer;padding:0}
+.du-d.ut{background:var(--accent-s);border-color:rgba(232,113,31,.35);color:var(--ink)}
+.du-d.fds:not(.ut){opacity:.55}
+.du-d.mud{box-shadow:inset 0 0 0 2px var(--accent)}
+.du-d.hj{outline:2px solid var(--ink);outline-offset:1px}
+.du-d i{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.du-d:disabled{cursor:default}
+.du-i{flex:1 1 260px}.du-i>b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}.du-i>span{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.du-i p{font-size:13.5px;margin:10px 0 0}.du-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#mtPrint{display:none}
+@media print{
+  body.print-mt{background:#fff!important;color:#16130F}
+  body.print-mt>*:not(#mtPrint){display:none!important}
+  body.print-mt #mtPrint{display:block;padding:12mm 13mm 14mm;font:400 10.5pt/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16130F;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  body.print-mt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #mtPrint .mtp-top img{height:40px}
+  #mtPrint h1{font-size:20pt;margin:10px 0 2px;letter-spacing:-.02em}
+  #mtPrint .mtp-sub{color:#6B6257;font-size:9.5pt;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #E8711F}
+  #mtPrint h2{font-size:10.5pt;text-transform:uppercase;letter-spacing:.08em;color:#C25A14;margin:16px 0 6px;break-after:avoid}
+  #mtPrint p{margin:4px 0 6px}#mtPrint ul{margin:4px 0 6px;padding-left:18px}#mtPrint li{margin:2px 0}
+  #mtPrint table{width:100%;border-collapse:collapse;font-size:9pt;margin:4px 0 8px;break-inside:auto}
+  #mtPrint tr{break-inside:avoid}
+  #mtPrint th,#mtPrint td{position:static;white-space:normal;text-align:left;background:#fff;color:#16130F;font-weight:400;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+  #mtPrint td b{color:#16130F}
+  #mtPrint .mtp-t th{background:#E8711F;color:#fff;font-weight:700;text-align:left;padding:5px 6px;font-size:8.5pt}
+  #mtPrint .mtp-t td{padding:4px 6px;border-bottom:1px solid #E4DDD3}
+  #mtPrint .mtp-t tbody tr:nth-child(even) td{background:#F7F4EF}
+  #mtPrint .mtp-kv th{text-align:left;width:38%;padding:4px 8px;background:#F7F4EF;border-bottom:1px solid #E4DDD3;font-weight:700}
+  #mtPrint .mtp-kv td{padding:4px 8px;border-bottom:1px solid #E4DDD3}
+  #mtPrint .mtp-nota{font-size:8pt;color:#9C9284;margin-top:14px}
+}
 </style></head><body>
 
 <header class="top">
@@ -1963,7 +2003,10 @@ const serial=v=>{const ms=(Number(v)-25569)*864e5;const d=new Date(ms);
   return isNaN(d)?null:`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`};
 const MESPT={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
 const diasNoMes=(y,m)=>new Date(y,m,0).getDate();
-const isUtil=s=>{const w=parse(s).getDay();return w>=1&&w<=5};
+/* dia útil: segunda a sexta, menos os dias marcados sem expediente e mais os fins de semana trabalhados (Metas → Dias úteis, CFG.diasUteis) */
+const isUtil=s=>{const c=(typeof CFG!=='undefined'&&CFG&&CFG.diasUteis)?CFG.diasUteis[String(s).slice(0,7)]:null;
+  if(c){if(c.fora&&c.fora.indexOf(s)>=0)return false;if(c.extra&&c.extra.indexOf(s)>=0)return true}
+  const w=parse(s).getDay();return w>=1&&w<=5};
 /* divisao segura: devolve '—' quando nao da pra calcular */
 const sdiv=(a,b)=>(b&&isFinite(a/b))?a/b:null;
 const fmtOr=(v,f)=>v==null?'—':f(v);
@@ -7807,7 +7850,7 @@ function fbStats(a,b){const M=fbMapa(),S={};
   /* líquido = parcelas da aba Lançamentos (Relatório Financeiro) pela data de cada parcela, como o próprio relatório soma */
   FIN.forEach(f=>{const dt=fbDataP(f);if(!f.cs||!dt||dt<a||dt>b||!finOk(f))return;const o=g(M.de(f.cs));o.liq+=f.v;o.parc.push(f);gc(o,f.mi).liq+=f.v});
   return S}
-const fbUteis=(a,b)=>{let q=0;if(!a||!b||a>b)return 0;const d=parse(a),e=parse(b);for(;d<=e;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)q++}return q};
+const fbUteis=(a,b)=>{let q=0;if(!a||!b||a>b)return 0;const d=parse(a),e=parse(b);for(;d<=e;d.setDate(d.getDate()+1)){if(isUtil(iso(d)))q++}return q};
 const fbP=v=>v==null?'—':dd1(v*100)+'%';
 const fbObsK=(c)=>'gwa.fb.obs|'+fbN(c)+'|'+d1+'|'+d2;
 function fbTmv(S){const d=S.map(s=>ddiff(s.ld,s.vc)).filter(v=>v!=null&&v>=0);return d.length?d.reduce((q,v)=>q+tpF(v),0)/d.length:null}
@@ -8210,7 +8253,9 @@ function vMetas(){
   if(lista){o=lista.find(x=>x.k===MT.sel[niv])||lista[0]||D.geral}
   const H=[];
   H.push(`<div class="mt-bar"><div class="chips" role="tablist" aria-label="Nível">${MT_NIV.map(([k,l])=>`<button data-mtn="${k}" aria-pressed="${niv===k}">${l}</button>`).join('')}</div>
-    <span class="m">${esc(empNome())}${fCamp?' · '+esc(nomeCamp(fCamp)):''} · ${dc(d1)} a ${dc(d2)}${D.pf!==1?` · meta proporcional a ${n(P.tc)} dias`:''}</span></div>`);
+    <span class="m">${esc(empNome())}${fCamp?' · '+esc(nomeCamp(fCamp)):''} · ${dc(d1)} a ${dc(d2)}${D.pf!==1?` · meta proporcional a ${n(P.tc)} dias`:''}</span>
+    <div class="mt-dl"><span class="m" style="align-self:center">Baixar relatório:</span><button id="mtWord"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M8.5 12l1.5 5 2-4 2 4 1.5-5"/></svg>Word</button>
+      <button id="mtPdfB" class="pri"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>PDF</button></div></div>`);
   if(niv==='cons'&&!D.cons){H.push(`<div class="card wide"><p class="info" style="margin:0"><span class="em-spin"></span> Buscando os leads de cada consultor na base comercial…</p></div>`);return `<div class="mtv">${H.join('')}</div>`}
   /* ── 1. meta do período ── */
   const pctReal=o.meta?o.c.fat/o.meta:0,pctTempo=P.aberto&&P.tu?P.fu/P.tu:1;
@@ -8329,6 +8374,7 @@ function vMetas(){
     .sort((a,b)=>a.d-b.d).slice(0,4).forEach(({x,d})=>AL.push(['y',`${x.nome} (${x.emp}): faturamento por dia útil ${dd1(-d*100)}% abaixo do período anterior.`]));
   (D.cons||[]).filter(x=>x.st==='fora'&&x.meta).sort((a,b)=>a.pm-b.pm).slice(0,4).forEach(x=>AL.push(['y',`${x.nome}: ${dd1(x.pm*100)}% da meta na projeção${x.lDiaNec!=null&&x.falta?` — precisa de ${dd1(x.lDiaNec)} leads/dia (recebe ${dd1(x.lDiaAt||0)})`:''}.`]));
   if(AL.length)H.push(`<div class="card wide"><div class="mt-st2">Onde agir primeiro</div><ul class="mt-ul">${AL.slice(0,10).map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul></div>`);
+  H.push(duCard());
   /* ── 8. metas (administração) ── */
   if(adm){const C=D.C,consL=D.cons||[];
     H.push(`<details class="card wide mt-cfg"><summary>Definir metas (administração)</summary>
@@ -8340,6 +8386,174 @@ function vMetas(){
       <button class="btn pri" id="mtSalva">Salvar metas</button></details>`)}
   H.push(`<p class="leg mt-w">Faturamento = parcelas do período pela data escolhida no topo (${fBase==='lead'?'entrada do lead':'data da venda'}), status ${fSt==='TODOS'?'todos':esc(fSt)}. Consultores: líquido do Relatório Financeiro pela Data Confirmação e leads atribuídos (coluna VENDEDOR), como no Feedback. Projeção = realizado ÷ dias úteis passados × dias úteis do período.</p>`);
   return `<div class="mtv">${H.join('')}</div>`}
+/* ═════ Dias úteis reais do mês (11/12/2026) ═════
+   Pedido: "opção de pôr o dia útil real (férias, feriado…) e isso contar para todas as projeções daquele mês".
+   CFG.diasUteis = {'aaaa-mm': {fora:['aaaa-mm-dd',…], extra:['aaaa-mm-dd',…]}} — fora = dia de semana sem expediente,
+   extra = sábado/domingo trabalhado. isUtil() lê isso, então vale para a projeção do Início, Performance, Relatórios,
+   reunião, Feedback e Metas. */
+function duCfgMes(m){const c=(CFG.diasUteis||{})[m];return {fora:(c&&Array.isArray(c.fora))?c.fora:[],extra:(c&&Array.isArray(c.extra))?c.extra:[]}}
+function duConta(m){const [y,mo]=m.split('-').map(Number),nd=diasNoMes(y,mo);let semana=0,uteis=0;
+  for(let d=1;d<=nd;d++){const s=`${m}-${String(d).padStart(2,'0')}`,w=parse(s).getDay();if(w>=1&&w<=5)semana++;if(isUtil(s))uteis++}
+  const c=duCfgMes(m);return {semana,uteis,fora:c.fora.length,extra:c.extra.length}}
+/* feriados nacionais (datas fixas + Sexta-feira Santa) para o botão "marcar feriados" */
+function duFeriados(y){const pas=(()=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+    h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(y,mes-1,dia)})();
+  const sx=new Date(pas);sx.setDate(sx.getDate()-2);
+  return [['01-01','Confraternização'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência'],['10-12','N. Sra. Aparecida'],
+    ['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].map(([md,n])=>[`${y}-${md}`,n]).concat([[iso(sx),'Sexta-feira Santa']])}
+function duCard(){const m=(d2||iso(hoje)).slice(0,7),[y,mo]=m.split('-').map(Number),nd=diasNoMes(y,mo),c=duCfgMes(m),Q=duConta(m),adm=admOk();
+  const fer={};duFeriados(y).forEach(([s,nm])=>{if(s.slice(0,7)===m)fer[s]=nm});
+  const ini=(parse(m+'-01').getDay()+6)%7,cel=[];for(let i=0;i<ini;i++)cel.push('<span></span>');
+  for(let d=1;d<=nd;d++){const s=`${m}-${String(d).padStart(2,'0')}`,w=parse(s).getDay(),fds=w===0||w===6,ut=isUtil(s),mud=c.fora.includes(s)||c.extra.includes(s);
+    cel.push(`<button class="du-d${ut?' ut':''}${fds?' fds':''}${mud?' mud':''}${s===iso(hoje)?' hj':''}" ${adm?`data-dud="${s}"`:'disabled'} title="${esc(fer[s]?fer[s]+' · ':'')}${ut?'dia útil':'sem expediente'}${adm?' — clique para trocar':''}" aria-pressed="${ut}">${d}${fer[s]?'<i></i>':''}</button>`)}
+  const MESN=MESX[mo-1];
+  return `<div class="card wide du"><div class="mt-st2">Dias úteis de ${MESN}/${y}</div>
+    <div class="du-w"><div class="du-cal"><div class="du-h">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="du-g">${cel.join('')}</div></div>
+    <div class="du-i"><b class="num">${n(Q.uteis)}</b><span>dias úteis no mês</span>
+      <p>${n(Q.semana)} de segunda a sexta${Q.fora?` − ${n(Q.fora)} sem expediente (férias, feriado, folga)`:''}${Q.extra?` + ${n(Q.extra)} fim de semana trabalhado`:''}.</p>
+      <p class="mt-nt">Vale para <b>todas as projeções deste mês</b>: Início, Performance, Relatórios, reunião, Feedback e Metas.${Object.keys(fer).length?` Ponto laranja = feriado nacional.`:''}</p>
+      ${adm?`<div class="du-b">${Object.keys(fer).some(s=>isUtil(s))?`<button class="btn" id="duFer">Marcar feriados nacionais do mês</button>`:''}${c.fora.length||c.extra.length?`<button class="btn" id="duLimpa">Voltar ao padrão (seg a sex)</button>`:''}</div>
+        <p class="mt-nt">Clique num dia para trocar: dia de semana vira <b>sem expediente</b>; sábado ou domingo vira <b>dia útil</b>.</p>`:''}</div></div></div>`}
+function duGrava(m,c){CFG.diasUteis=Object.assign({},CFG.diasUteis||{});
+  if(!c.fora.length&&!c.extra.length)delete CFG.diasUteis[m];else CFG.diasUteis[m]={fora:c.fora.slice().sort(),extra:c.extra.slice().sort()};
+  salvaCfg();logEv('Metas','dias úteis de '+m+': '+duConta(m).uteis,true);render()}
+function bindDu(){const m=(d2||iso(hoje)).slice(0,7);
+  document.querySelectorAll('[data-dud]').forEach(b=>b.onclick=()=>{const s=b.dataset.dud,w=parse(s).getDay(),c=duCfgMes(m),fds=w===0||w===6;
+    const L=fds?c.extra:c.fora,i=L.indexOf(s);if(i>=0)L.splice(i,1);else L.push(s);duGrava(m,{fora:c.fora.slice(),extra:c.extra.slice()})});
+  const f=document.getElementById('duFer');if(f)f.onclick=()=>{const c=duCfgMes(m);duFeriados(+m.slice(0,4)).forEach(([s])=>{const w=parse(s).getDay();
+    if(s.slice(0,7)===m&&w>=1&&w<=5&&!c.fora.includes(s))c.fora.push(s)});duGrava(m,c);aviso('Feriados marcados')};
+  const l=document.getElementById('duLimpa');if(l)l.onclick=()=>{duGrava(m,{fora:[],extra:[]});aviso('Dias úteis no padrão')}}
+
+/* ═════ Relatório de metas em Word (.docx) ou PDF (11/12/2026) ═════
+   O mesmo conteúdo nos dois formatos (mtDoc → blocos): meta, planejamento reverso, o que mudou, como recuperar,
+   melhores performances, empresas/campanhas/consultores, onde agir e semanas. Word é gerado aqui mesmo (zip + XML, sem biblioteca);
+   PDF abre a impressão do navegador num layout de documento A4. */
+function mtDoc(){
+  const D=mtDados(),P=D.P,niv=MT.nivel,lista=niv==='emp'?D.emps:niv==='camp'?D.camps:niv==='cons'?(D.cons||[]):null;
+  let o=D.geral;if(lista)o=lista.find(x=>x.k===MT.sel[niv])||lista[0]||D.geral;
+  const B=[],st=x=>(MT_ST[x.st]||MT_ST.sem)[0]+(x.pm!=null&&x.st!=='sem'&&x.st!=='cedo'?' ('+dd1(x.pm*100)+'%)':'');
+  const ag=new Date();
+  B.push({t:'title',x:'Relatório de metas · '+o.nome});
+  B.push({t:'sub',x:`Período ${dc(d1)} a ${dc(d2)} · ${empNome()}${fCamp?' · '+nomeCamp(fCamp):''} · gerado em ${brd(iso(ag))}/${ag.getFullYear()} às ${String(ag.getHours()).padStart(2,'0')}:${String(ag.getMinutes()).padStart(2,'0')}`});
+  B.push({t:'h',x:'1. Meta do período'});
+  const porDU=P.ru&&o.falta?o.falta/P.ru:null;
+  B.push({t:'kv',r:[['Meta',mo(o.meta)+(o.sug?' (sugerida)':'')],['Realizado',`${mo(o.c.fat)} · ${o.meta?dd1(o.c.fat/o.meta*100)+'% da meta':''}`],
+    ['Projeção do período',mo(o.proj)],['Situação',st(o)],['Falta',o.falta?mo(o.falta):'meta alcançada'],
+    ['Ritmo atual',P.fu?mo(o.c.fat/P.fu)+' por dia útil':'—'],['Ritmo necessário',porDU?mo(porDU)+' por dia útil':'—'],
+    ['Dias úteis',`${n(P.fu)} de ${n(P.tu)}${P.aberto?' (faltam '+n(P.ru)+')':' · período fechado'}`]]});
+  B.push({t:'h',x:'2. Planejamento reverso (LPV)'});
+  if(o.lpv&&o.fpv){B.push({t:'p',x:`Faturamento = leads ÷ LPV × faturamento por venda. Para ${mo(o.meta)}: ${mo(o.meta)} ÷ ${mo(o.fpv)} por venda = ${n(Math.ceil(o.vNecMes))} vendas; × LPV ${dd1(o.lpv)} = ${n(Math.ceil(o.lNecMes))} leads no período.`});
+    B.push({t:'kv',r:[['Faturamento por venda',mo(o.fpv)],['LPV (leads por venda)',`${dd1(o.lpv)} · conversão ${pctN(1/o.lpv)}`],['Vendas necessárias no período',n(Math.ceil(o.vNecMes))],
+      ['Leads necessários no período',n(Math.ceil(o.lNecMes))],['Já entraram',`${n(o.c.leads)} leads · ${n(o.c.nv)} vendas`],
+      ['Ainda faltam',o.falta?`${n(Math.ceil(o.lRest))} leads ≈ ${n(Math.ceil(o.vRest))} vendas`:'—'],
+      ['Leads por dia',`${o.lDiaNec!=null&&o.falta?dd1(o.lDiaNec)+' necessários · ':''}${o.lDiaAt!=null?dd1(o.lDiaAt)+' hoje':''}`],
+      ['Tempo médio até a venda',o.tmv!=null?dd1(o.tmv)+' dias':'—']]})}
+  else B.push({t:'p',x:'Sem vendas suficientes (neste período e no anterior) para calcular o LPV.'});
+  const G=mtDiag(o,D.Pp);
+  if(G){B.push({t:'h',x:'3. O que mudou contra o período anterior'});
+    B.push({t:'tab',h:['Indicador','Anterior','Atual','Variação'],r:[['Faturamento por dia útil',G.fdA!=null?mo(G.fdA):'—',G.fdB!=null?mo(G.fdB):'—',G.fdA&&G.fdB?(G.fdB>=G.fdA?'+':'−')+dd1(Math.abs(G.fdB/G.fdA-1)*100)+'%':'—'],
+      ...G.D.map(x=>[x.n,x.f(x.a),x.f(x.b),(x.r>=1?'+':'−')+dd1(Math.abs(x.r-1)*100)+'%'])]});
+    B.push({t:'p',x:G.pior&&G.pior.r<0.97?`O que mais puxou para baixo: ${G.pior.n.toLowerCase()} (${dd1((1-G.pior.r)*100)}% pior que no período anterior).`:'Nenhum dos três caiu de forma relevante (mais de 3%).'})}
+  const A=mtAlav(o);
+  B.push({t:'h',x:(G?'4':'3')+'. '+(A?'Como recuperar':'Situação da meta')});
+  if(A){B.push({t:'p',x:`A projeção fecha em ${mo(o.proj)}: faltam ${mo(A.gap)} (${dd1((A.f-1)*100)}% a mais). Qualquer um destes caminhos resolve sozinho:`});
+    B.push({t:'ul',r:[`Mais leads: +${n(Math.ceil(A.extraL))} leads${A.extraDia!=null?` (+${dd1(A.extraDia)} por dia até o fim)`:''}, mantendo conversão e ticket.`,
+      `Converter melhor: LPV ${dd1(A.lpv)} → ${dd1(A.lpvAlvo)} (conversão ${pctN(A.conv)} → ${pctN(A.convAlvo)}) com os mesmos leads.`,
+      `Ticket maior: faturamento por venda ${mo(A.fpv)} → ${mo(A.fpvAlvo)} com as mesmas vendas.`,
+      `Combinado (o mais realista): +${dd1((A.g-1)*100)}% em cada — ${dd1(A.combo.lDia)} leads/dia, LPV ${dd1(A.combo.lpv)} e ${mo(A.combo.fpv)} por venda.`]});
+    if(D.bench.cons&&D.bench.cons.lpv<A.lpv)B.push({t:'p',x:`Referência real: os 25% melhores consultores trabalham com LPV ${dd1(D.bench.cons.lpv)} (conversão ${pctN(1/D.bench.cons.lpv)}).`})}
+  else B.push({t:'p',x:o.st==='ok'?`No ritmo atual o período fecha em ${mo(o.proj)}, ${dd1((o.pm-1)*100)}% acima da meta.`:o.st==='cedo'?'Com menos de 3 dias úteis a projeção ainda não é confiável.':!P.aberto?`Período fechado: ${o.meta?dd1(o.c.fat/o.meta*100)+'% da meta':'sem meta'}.`:'Sem vendas suficientes para calcular.'});
+  if(o.lpv&&o.fpv){const Bn=D.bench,Lp=P.aberto&&P.fc?o.c.leads/P.fc*P.tc:o.c.leads;
+    const cen=[['Hoje (referência atual)',o.lpv,o.fpv],...(Bn.cons?[['25% melhores consultores',Bn.cons.lpv,o.fpv]]:[]),
+      ...(Bn.camp&&Bn.camp.lpv<o.lpv?[['Melhor campanha ('+Bn.camp.nome+')',Bn.camp.lpv,o.fpv]]:[]),...(Bn.mes&&Bn.mes.lpv<o.lpv?[['Melhor mês recente ('+Bn.mes.nome+')',Bn.mes.lpv,o.fpv]]:[]),
+      ...(Bn.tk&&Bn.tk.fpv>o.fpv?[['Ticket dos 25% melhores',o.lpv,Bn.tk.fpv]]:[])];
+    B.push({t:'h',x:'Melhores performances como referência'});
+    B.push({t:'tab',h:['Cenário','LPV','Conversão','Fat./venda','Leads para a meta','Fecha em'],r:cen.map(([nm,lpv,fpv])=>[nm,dd1(lpv),pctN(1/lpv),mo(fpv),n(Math.ceil(o.meta/fpv*lpv)),mo(Lp/lpv*fpv)])})}
+  const linha=x=>[x.nome+(x.emp&&x.tipo==='camp'?' ('+x.emp+')':''),moS(x.meta),moS(x.c.fat),moS(x.proj),(MT_ST[x.st]||MT_ST.sem)[0]+(x.pm!=null&&x.st!=='sem'&&x.st!=='cedo'?' '+Math.round(x.pm*100)+'%':''),
+    x.lpv==null?'—':dd1(x.lpv),x.lNecMes==null?'—':n(Math.ceil(x.lNecMes)),n(x.c.leads),x.falta&&x.lDiaNec!=null?dd1(x.lDiaNec)+' × '+(x.lDiaAt==null?'—':dd1(x.lDiaAt)):'—'];
+  const cab=['Nome','Meta','Realizado','Projeção','Situação','LPV','Leads p/ meta','Leads até agora','Leads/dia precisa × faz'];
+  if(D.emps.length){B.push({t:'h',x:'Empresas'});B.push({t:'tab',h:cab,r:D.emps.map(linha)})}
+  if(D.camps.length){B.push({t:'h',x:'Campanhas'});B.push({t:'tab',h:cab,r:D.camps.slice(0,20).map(linha)})}
+  if(D.cons&&D.cons.length){B.push({t:'h',x:'Consultores'});B.push({t:'tab',h:cab,r:D.cons.map(linha)})}
+  const W=mtSemanas(o);B.push({t:'h',x:'Faturamento por semana'});
+  B.push({t:'tab',h:['Semana','Faturamento','Meta da semana','Situação'],r:W.filter(w=>w.fat||w.meta).map(w=>[`${brd(w.a)} a ${brd(w.b)}${w.parcial?' (em curso)':''}`,mo(w.fat),w.meta?mo(w.meta):'—',w.parcial?'em curso':w.meta?(w.fat>=w.meta?'acima':Math.round(w.fat/w.meta*100)+'% da meta'):'—'])});
+  const AL=[];D.emps.filter(x=>x.st==='fora'||x.st==='at').forEach(x=>AL.push(`${x.nome}: projeção ${mo(x.proj)} para meta ${mo(x.meta)} (${dd1(x.pm*100)}%).`));
+  (D.cons||[]).filter(x=>x.st==='fora'&&x.meta).sort((a,b)=>a.pm-b.pm).slice(0,5).forEach(x=>AL.push(`${x.nome}: ${dd1(x.pm*100)}% da meta na projeção${x.lDiaNec!=null&&x.falta?` — precisa de ${dd1(x.lDiaNec)} leads/dia (recebe ${dd1(x.lDiaAt||0)})`:''}.`));
+  if(AL.length){B.push({t:'h',x:'Onde agir primeiro'});B.push({t:'ul',r:AL})}
+  const m=(d2||iso(hoje)).slice(0,7),Q=duConta(m);
+  B.push({t:'nota',x:`Faturamento = parcelas do período (${fBase==='lead'?'entrada do lead':'data da venda'}, status ${fSt==='TODOS'?'todos':fSt}). Consultores: líquido do Relatório Financeiro pela Data Confirmação. LPV e faturamento por venda de referência = este período + o anterior. Projeção = realizado ÷ dias úteis passados × dias úteis do período. Dias úteis de ${MESX[+m.slice(5)-1]}: ${Q.uteis}${Q.fora||Q.extra?' (ajustados na aba Metas)':''}. Metas "sugeridas" = sem meta salva.`});
+  return {B,o}}
+const xe2=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* Word: WordprocessingML mínimo (estilos, tabelas zebradas, logo no topo) */
+function mtDocx(){const {B,o}=mtDoc();
+  const lg=document.querySelector('.top .plate .lg-c');let img=null,iw=0,ih=0;
+  if(lg&&/^data:image\/png;base64,/.test(lg.src)){const b64=lg.src.split(',')[1],bin=atob(b64);img=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+    iw=lg.naturalWidth||304;ih=lg.naturalHeight||122}
+  const R=(t,o)=>`<w:r><w:rPr>${o&&o.b?'<w:b/>':''}${o&&o.c?`<w:color w:val="${o.c}"/>`:''}${o&&o.sz?`<w:sz w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${xe2(t)}</w:t></w:r>`;
+  const Pp=(t,st,o)=>`<w:p>${st?`<w:pPr><w:pStyle w:val="${st}"/></w:pPr>`:''}${R(t,o)}</w:p>`;
+  const cell=(t,h,i,w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${h?'<w:shd w:val="clear" w:color="auto" w:fill="E8711F"/>':i%2?'<w:shd w:val="clear" w:color="auto" w:fill="F7F4EF"/>':''}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/>${!h&&i>=0?'':''}</w:pPr>${R(t,h?{b:1,c:'FFFFFF',sz:17}:{sz:18})}</w:p></w:tc>`;
+  const TW=9638;
+  const tabela=(h,rows,kv)=>{const nc=h?h.length:2,w=kv?[3600,TW-3600]:h.map((x,i)=>i===0?Math.round(TW*0.28):Math.round(TW*0.72/(nc-1)));
+    return `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="E4DDD3"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="90" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>
+      <w:tblGrid>${w.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>
+      ${h?`<w:tr><w:trPr><w:tblHeader/></w:trPr>${h.map((t,j)=>cell(t,true,0,w[j])).join('')}</w:tr>`:''}
+      ${rows.map((r,i)=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((t,j)=>kv&&j===0?cell(t,false,i,w[j]).replace('<w:rPr><w:sz','<w:rPr><w:b/><w:sz'):cell(t,false,i,w[j])).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`};
+  let body='';
+  if(img){const cx=Math.round(1.55*914400),cy=Math.round(cx*ih/iw);
+    body+=`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Logo GWA"/>
+      <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+      <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>
+      <pic:blipFill><a:blip r:embed="rIdImg1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>
+      </a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
+  B.forEach(b=>{
+    if(b.t==='title')body+=Pp(b.x,'Title');
+    else if(b.t==='sub')body+=Pp(b.x,'Subtitle');
+    else if(b.t==='h')body+=Pp(b.x,'Heading1');
+    else if(b.t==='p')body+=Pp(b.x);
+    else if(b.t==='nota')body+=Pp(b.x,'Nota');
+    else if(b.t==='ul')body+=b.r.map(x=>`<w:p><w:pPr><w:pStyle w:val="Lista"/></w:pPr>${R('•  '+x)}</w:p>`).join('');
+    else if(b.t==='kv')body+=tabela(null,b.r,true);
+    else if(b.t==='tab')body+=tabela(b.h,b.r,false)});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1134" w:bottom="1000" w:left="1134" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const sty=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="16130F"/><w:sz w:val="21"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:spacing w:before="120" w:after="40"/></w:pPr><w:rPr><w:b/><w:color w:val="16130F"/><w:sz w:val="40"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="E8711F"/></w:pBdr><w:spacing w:after="240"/></w:pPr><w:rPr><w:color w:val="6B6257"/><w:sz w:val="19"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:keepNext/><w:spacing w:before="280" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:caps/><w:color w:val="C25A14"/><w:spacing w:val="20"/><w:sz w:val="22"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Lista"><w:name w:val="Lista"/><w:pPr><w:spacing w:after="60"/><w:ind w:left="300" w:hanging="200"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="Nota"><w:name w:val="Nota"/><w:pPr><w:spacing w:before="300"/></w:pPr><w:rPr><w:color w:val="9C9284"/><w:sz w:val="16"/></w:rPr></w:style>
+</w:styles>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const drel=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${img?'<Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>':''}</Relationships>`;
+  const files=[{n:'[Content_Types].xml',d:enc(ct)},{n:'_rels/.rels',d:enc(rels)},{n:'word/document.xml',d:enc(doc)},{n:'word/styles.xml',d:enc(sty)},{n:'word/_rels/document.xml.rels',d:enc(drel)},...(img?[{n:'word/media/logo.png',d:img}]:[])];
+  const u8=zip(files),nome=`Relatorio_metas_${String(o.nome).replace(/[^\wÀ-ú]+/g,'_')}_${dc(d1).replace(/\//g,'-')}_a_${dc(d2).replace(/\//g,'-')}.docx`;
+  const bl=new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(bl);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},400);
+  logEv('Metas','relatório Word',true);aviso('Relatório em Word baixado');return nome}
+/* PDF: o mesmo conteúdo num layout de documento, impresso pelo navegador (A4 em pé) */
+function mtPdfHtml(){const {B}=mtDoc(),lg=document.querySelector('.top .plate .lg-c');
+  return `<div class="mtp-top">${lg?`<img alt="GWA Consultoria" src="${lg.src}">`:''}</div>`+B.map(b=>b.t==='title'?`<h1>${esc(b.x)}</h1>`:b.t==='sub'?`<p class="mtp-sub">${esc(b.x)}</p>`:b.t==='h'?`<h2>${esc(b.x)}</h2>`
+    :b.t==='p'?`<p>${esc(b.x)}</p>`:b.t==='nota'?`<p class="mtp-nota">${esc(b.x)}</p>`:b.t==='ul'?`<ul>${b.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`
+    :b.t==='kv'?`<table class="mtp-kv">${b.r.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`
+    :`<table class="mtp-t"><thead><tr>${b.h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${b.r.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}
+function mtPdf(){let el=document.getElementById('mtPrint');if(!el){el=document.createElement('div');el.id='mtPrint';document.body.appendChild(el)}
+  el.innerHTML=mtPdfHtml();
+  let st=document.getElementById('fbPage');if(!st){st=document.createElement('style');st.id='fbPage';document.head.appendChild(st)}
+  st.textContent='@media print{@page{size:A4 portrait;margin:0}}';
+  const tit=document.title;document.title=`Relatorio de metas ${dc(d1).replace(/\//g,'-')} a ${dc(d2).replace(/\//g,'-')}`;
+  document.body.classList.add('print-mt');let feito=false;
+  const fim=()=>{if(feito)return;feito=true;document.body.classList.remove('print-mt');st.textContent='';document.title=tit;el.innerHTML='';window.removeEventListener('afterprint',fim)};
+  window.addEventListener('afterprint',fim);setTimeout(()=>{window.print();setTimeout(fim,1500)},150);logEv('Metas','relatório PDF',true)}
+
 function mtSimula(){const g=id=>document.getElementById(id);if(!g('msConv'))return;
   const num=v=>{v=String(v||'').replace(/[^\d,.]/g,'');if(!v)return 0;v=v.indexOf(',')>=0?v.replace(/\./g,'').replace(',','.'):v.replace(/\.(?=\d{3}(\D|$))/g,'');return +v||0};
   const conv=+g('msConv').value/100,meta=num(g('msMeta').value),tk=num(g('msTk').value),cpl=num(g('msCpl').value),nc=Math.max(1,num(g('msCons').value));
@@ -8350,7 +8564,9 @@ function mtSimula(){const g=id=>document.getElementById(id);if(!g('msConv'))retu
   g('msInv').textContent=cpl?mc(cpl*l):'—';g('msRoas').textContent=cpl&&l?'ROAS '+xN(meta/(cpl*l)):'';
   const t=g('msTab');t.innerHTML=t.dataset.rows.split(',').map(Number).map(p=>{const lp=100/p,ll=v*lp,on=Math.abs(p-conv*100)<0.05;
     return `<tr${on?' class="on"':''}><td><b>${p}%</b></td><td>${dd1(lp)}</td><td><b>${n(Math.ceil(ll))}</b></td><td>${nc>1?n(Math.ceil(ll/nc)):'—'}</td><td>${cpl?mc2(cpl*lp):'—'}</td><td>${cpl?mc(cpl*ll):'—'}</td></tr>`}).join('')}
-function bindMetas(){
+function bindMetas(){bindDu();
+  const w=document.getElementById('mtWord');if(w)w.onclick=()=>{try{mtDocx()}catch(e){aviso('Não consegui gerar o Word: '+e.message);logEv('Metas','relatório Word',false,0,0,e.message)}};
+  const pb=document.getElementById('mtPdfB');if(pb)pb.onclick=mtPdf;
   ['msConv','msMeta','msTk','msCpl','msCons'].forEach(id=>{const e=document.getElementById(id);if(e)e.oninput=mtSimula});mtSimula();
   const salva=()=>{try{localStorage.setItem('gwa.mt',JSON.stringify({nivel:MT.nivel,sel:MT.sel}))}catch(e){}};
   document.querySelectorAll('[data-mtn]').forEach(b=>b.onclick=()=>{MT.nivel=b.dataset.mtn;salva();if(MT.nivel==='cons'&&!FB.rows.length)fbLoad();render()});
